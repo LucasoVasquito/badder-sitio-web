@@ -23,8 +23,12 @@ export const publicProducts = () => products.filter((p) => p.listed);
 export const getVariant = (product: Product, sku?: string): ProductVariant | undefined =>
   sku ? product.variants?.find((v) => v.sku === sku) : undefined;
 
+/** Productos `onDemand` (a pedido): no llevan stock; esto es solo el tope de unidades por pedido. */
+export const ON_DEMAND_MAX = 10;
+
 /** Stock disponible para el producto (o la variante elegida). */
 export const availableStock = (product: Product, sku?: string) => {
+  if (product.onDemand) return product.variants?.length && !getVariant(product, sku) ? 0 : ON_DEMAND_MAX;
   if (product.variants?.length) return getVariant(product, sku)?.stock ?? 0;
   return product.stock ?? 0;
 };
@@ -35,7 +39,8 @@ export const isForSale = (product: Product) =>
   product.status === "AVAILABLE" &&
   typeof product.price === "number" &&
   product.price > 0 &&
-  (product.variants?.length ? product.variants.some((v) => v.stock > 0) : (product.stock ?? 0) > 0);
+  (product.onDemand ||
+    (product.variants?.length ? product.variants.some((v) => (v.stock ?? 0) > 0) : (product.stock ?? 0) > 0));
 
 /** ¿Se puede agregar esta combinación producto/variante al carrito? */
 export const canPurchase = (product: Product, sku?: string) => {

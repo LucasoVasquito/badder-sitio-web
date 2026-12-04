@@ -61,7 +61,7 @@ export default function Navigation() {
       <nav aria-label="Principal" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 80, mixBlendMode: "difference", color: "#F2EFE6", paddingTop: "env(safe-area-inset-top, 0px)" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, padding: `10px ${SAFE_R} 10px ${SAFE_L}` }}>
           <Link to="/" aria-label="BADDER — Inicio" className="inline-flex items-center min-h-[44px]" style={{ color: "inherit" }}>
-            <img src="/img/logo.webp" alt="Badder" style={{ height: 30, width: "auto", display: "block" }} />
+            <img src="/img/badder-solo-logo.webp" alt="Badder" width={1400} height={429} style={{ height: 30, width: "auto", display: "block" }} />
           </Link>
 
           {/* Escritorio */}

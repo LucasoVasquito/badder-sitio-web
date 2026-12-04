@@ -8,7 +8,7 @@ export default function Footer() {
   return (
     <footer style={{ position: "relative", background: "#0A0A09", padding: "48px max(clamp(16px,3vw,40px), env(safe-area-inset-right, 0px)) calc(120px + env(safe-area-inset-bottom, 0px)) max(clamp(16px,3vw,40px), env(safe-area-inset-left, 0px))", borderTop: "2px solid var(--a-c,#FF2B1C)", color: "#F2EFE6" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 32, flexWrap: "wrap" }}>
-        <img src="/img/logo.webp" alt="Badder" loading="lazy" style={{ width: "min(60vw,420px)", display: "block", filter: "url(#warp)" }} />
+        <img src="/img/badder-solo-logo.webp" alt="Badder" width={1400} height={429} loading="lazy" style={{ width: "min(60vw,420px)", height: "auto", display: "block", filter: "url(#warp)" }} />
         <div style={{ display: "flex", flexDirection: "column", gap: 8, ...MONO14 }}>
           <a href="mailto:contact@badderexperience.com">contact@badderexperience.com</a>
           <a href="https://instagram.com/badder.experience" target="_blank" rel="noreferrer">@badder.experience</a>

@@ -15,7 +15,7 @@ export default function CursorDot() {
     <div
       id="flyer-cursor"
       aria-hidden
-      style={{ position: "fixed", left: 0, top: 0, width: 18, height: 18, margin: "-9px 0 0 -9px", borderRadius: "50%", background: "var(--a-c,#FF2B1C)", mixBlendMode: "difference", pointerEvents: "none", zIndex: 300, transition: "width .2s,height .2s,margin .2s" }}
+      style={{ position: "fixed", left: 0, top: 0, width: 18, height: 18, margin: "-9px 0 0 -9px", borderRadius: "50%", background: "var(--a-c,#FF2B1C)", mixBlendMode: "difference", pointerEvents: "none", zIndex: 10000, transition: "width .2s,height .2s,margin .2s" }}
     />
   );
 }

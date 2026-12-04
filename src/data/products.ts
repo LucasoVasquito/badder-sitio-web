@@ -18,7 +18,8 @@ export interface ProductVariant {
   sku: string;
   size?: string;
   color?: string;
-  stock: number;
+  /** Unidades disponibles. Se omite en productos `onDemand`. */
+  stock?: number;
 }
 
 export interface Product {
@@ -45,6 +46,8 @@ export interface Product {
   variants?: ProductVariant[];
   /** Productos sin variantes. */
   stock?: number;
+  /** A pedido: se vende sin control de stock (BADDER produce a medida que entran pedidos). Requiere verified, AVAILABLE y precio. */
+  onDemand?: boolean;
   /** Texto original del catálogo anterior, sin verificar. No se muestra. */
   unverifiedNotes?: string;
 
@@ -77,7 +80,79 @@ export type PrintFrame = "negro" | "blanco" | "sin marco";
 export const PRINT_SIZES_CM: Record<PrintSize, [number, number]> = { A4: [21, 29.7], A3: [29.7, 42], "50×70": [50, 70] };
 
 export const products: Product[] = [
-  // --- Prendas de drops anteriores (archivo) ---
+  // --- Season '26: temporada actual. A pedido (sin stock), talles S, M y L, corte oversize. ---
+  {
+    id: 30,
+    name: "JESUS IS KING TEE",
+    kind: "physical",
+    category: "APPAREL",
+    status: "AVAILABLE",
+    verified: true,
+    onDemand: true,
+    price: 30000,
+    description: "Remera oversize. Talles S, M y L.",
+    variants: [
+      // Por ahora solo en blanco.
+      { sku: "JIK-BLANCO-S", size: "S", color: "Blanco" },
+      { sku: "JIK-BLANCO-M", size: "M", color: "Blanco" },
+      { sku: "JIK-BLANCO-L", size: "L", color: "Blanco" },
+    ],
+    listed: true,
+    images: ["/season26/jesus-1.webp", "/season26/jesus-4.webp", "/season26/jesus-2.webp", "/season26/jesus-3.webp", "/season26/talles-jesus.webp"],
+    collection: { name: "SEASON '26", season: "SS26" },
+    format: "tee",
+    featured: true, // la más popular: headliner del line-up
+  },
+  {
+    id: 31,
+    name: "HORSES TEE",
+    kind: "physical",
+    category: "APPAREL",
+    status: "AVAILABLE",
+    verified: true,
+    onDemand: true,
+    price: 25000,
+    description: "Remera oversize. Talles S, M y L, en negro o blanco.",
+    variants: [
+      { sku: "HRS-NEGRO-S", size: "S", color: "Negro" },
+      { sku: "HRS-NEGRO-M", size: "M", color: "Negro" },
+      { sku: "HRS-NEGRO-L", size: "L", color: "Negro" },
+      { sku: "HRS-BLANCO-S", size: "S", color: "Blanco" },
+      { sku: "HRS-BLANCO-M", size: "M", color: "Blanco" },
+      { sku: "HRS-BLANCO-L", size: "L", color: "Blanco" },
+    ],
+    listed: true,
+    images: ["/season26/horses-1.webp", "/season26/horses-3.webp", "/season26/horses-2.webp", "/season26/horses-4.webp", "/season26/talles-blingbling-horses.webp"],
+    collection: { name: "SEASON '26", season: "SS26" },
+    format: "tee",
+    // TODO: fotos de la versión blanca.
+  },
+  {
+    id: 32,
+    name: "BLING BLING TEE",
+    kind: "physical",
+    category: "APPAREL",
+    status: "AVAILABLE",
+    verified: true,
+    onDemand: true,
+    price: 25000,
+    description: "Remera oversize. Talles S, M y L, en negro o blanco.",
+    variants: [
+      { sku: "BLB-NEGRO-S", size: "S", color: "Negro" },
+      { sku: "BLB-NEGRO-M", size: "M", color: "Negro" },
+      { sku: "BLB-NEGRO-L", size: "L", color: "Negro" },
+      { sku: "BLB-BLANCO-S", size: "S", color: "Blanco" },
+      { sku: "BLB-BLANCO-M", size: "M", color: "Blanco" },
+      { sku: "BLB-BLANCO-L", size: "L", color: "Blanco" },
+    ],
+    listed: true,
+    images: ["/season26/bling-bling-1.webp", "/season26/bling-bling-4.webp", "/season26/bling-bling-2.webp", "/season26/talles-blingbling-horses.webp"],
+    collection: { name: "SEASON '26", season: "SS26" },
+    format: "tee",
+    // TODO: fotos de la versión blanca.
+  },
+
+  // --- Prendas de drops anteriores: ocultas (listed: false) ---
   {
     id: 1,
     name: "BUNKER 001 TEE",
@@ -92,12 +167,11 @@ export const products: Product[] = [
       { sku: "BKR-L", size: "L", stock: 5 },
       { sku: "BKR-XL", size: "XL", stock: 5 },
     ],
-    listed: true,
+    listed: false, // Oculto: el shop muestra solo la temporada actual (Season '26)
     images: ["/drop3/foto (4).webp"],
     collection: { name: "DROP 3", season: "SS26" },
     credits: "Lucas Nicolas Bengochea",
     format: "tee",
-    featured: true,
     // TODO: PNG recortados de frente y espalda (imageFront / imageBack).
     unverifiedNotes:
       "Catálogo anterior: SOLD OUT, $25.000. Remera de algodón pesado 24/1. Corte boxy fit, hombros caídos. Estampa en serigrafía en frente y espalda. Grifa lateral tejida. Talles del S al XL.",
@@ -116,7 +190,7 @@ export const products: Product[] = [
       { sku: "NHD-L", size: "L", stock: 5 },
       { sku: "NHD-XL", size: "XL", stock: 5 },
     ],
-    listed: true,
+    listed: false, // Oculto: el shop muestra solo la temporada actual (Season '26)
     images: ["/drop3/foto (31).webp"],
     collection: { name: "DROP 3", season: "SS26" },
     credits: "Lucas Nicolas Bengochea",
@@ -139,7 +213,7 @@ export const products: Product[] = [
       { sku: "EXT-L", size: "L", stock: 5 },
       { sku: "EXT-XL", size: "XL", stock: 5 },
     ],
-    listed: true,
+    listed: false, // Oculto: el shop muestra solo la temporada actual (Season '26)
     images: ["/drop2/foto (11).webp", "/drop2/foto (1).webp", "/drop2/foto (21).webp"],
     collection: { name: "DROP 2", season: "FW24" },
     credits: "Javier Almiron",
@@ -162,7 +236,7 @@ export const products: Product[] = [
       { sku: "BCK-L", size: "L", stock: 5 },
       { sku: "BCK-XL", size: "XL", stock: 5 },
     ],
-    listed: true,
+    listed: false, // Oculto: el shop muestra solo la temporada actual (Season '26)
     images: ["/drop3/foto (28).webp", "/drop3/foto (27).webp"],
     collection: { name: "DROP 3", season: "SS26" },
     credits: "Juan Francisco Arias - Lucas Nicolas Bengochea",

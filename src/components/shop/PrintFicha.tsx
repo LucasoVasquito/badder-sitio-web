@@ -8,6 +8,7 @@ import { contact } from "@/data/site";
 import { FontCycleTitle } from "@/components/flyer";
 import Photocopy from "./Photocopy";
 import { slugOf } from "./LineUp";
+import { AddToCartConfirm, AddedToCart, type CartPick } from "./AddToCartConfirm";
 
 const MONO = "'IBM Plex Mono',monospace";
 const INK = "#0A0A09";
@@ -91,6 +92,8 @@ function Ficha({ print, onClose }: { print: Product; onClose: () => void }) {
   const [lens, setLens] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [zoom, setZoom] = useState({ s: 1, ox: 50, oy: 50 });
   const [msg, setMsg] = useState("");
+  const [pending, setPending] = useState<CartPick | null>(null);
+  const [added, setAdded] = useState<{ pick: CartPick; count: number } | null>(null);
   const [ratio, setRatio] = useState("1 / 1.414");
   const [closing, setClosing] = useState(false);
 
@@ -129,7 +132,8 @@ function Ficha({ print, onClose }: { print: Product; onClose: () => void }) {
       root.current?.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 350, easing: "linear" });
       sweep.current?.animate([{ top: "0%", opacity: 1 }, { top: "100%", opacity: 1 }], { duration: 350, easing: "linear" });
     }
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    // Con la confirmación abierta, Escape cierra solo la confirmación (no la ficha).
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector('[role="alertdialog"]') && close();
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
@@ -169,10 +173,19 @@ function Ficha({ print, onClose }: { print: Product; onClose: () => void }) {
     }
   };
 
+  // 1) Pedir confirmación con medida y marco; 2) al confirmar se agrega y se muestra el detalle.
   const add = () => {
     if (!forSale) return;
+    setMsg("");
+    setAdded(null);
+    setPending({ name: print.name, image: print.images[0], details: [`Medida ${size}`, frame === "sin marco" ? "Sin marco" : `Marco ${frame}`], price, quantity: 1 });
+  };
+  const confirmAdd = () => {
+    if (!pending) return;
     const r = addItem(print.id);
-    setMsg(r.ok ? "Agregado al carrito." : r.reason ?? "No se pudo agregar.");
+    if (r.ok) setAdded({ pick: pending, count: useCartStore.getState().lines.reduce((n, l) => n + l.quantity, 0) });
+    else setMsg(r.reason ?? "No se pudo agregar.");
+    setPending(null);
   };
 
   const slug = slugOf(print.name);
@@ -305,6 +318,8 @@ function Ficha({ print, onClose }: { print: Product; onClose: () => void }) {
             </a>
           )}
           <p role="status" style={{ margin: "10px 0 0", minHeight: 22, fontFamily: MONO, fontSize: 13 }}>{msg}</p>
+          {added && <AddedToCart pick={added.pick} cartCount={added.count} onClose={() => setAdded(null)} />}
+          <AddToCartConfirm pick={pending} onConfirm={confirmAdd} onCancel={() => setPending(null)} />
         </div>
       </div>
     </div>,

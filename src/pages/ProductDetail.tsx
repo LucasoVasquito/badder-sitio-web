@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Check, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { getProduct, isForSale, canPurchase, availableStock, displayStatus, formatPrice, commerce } from "@/lib/commerce";
 import { contact } from "@/data/site";
 import { usePageMeta } from "@/lib/usePageMeta";
 import Lightbox from "@/components/site/Lightbox";
 import Notice from "@/components/site/Notice";
+import { AddToCartConfirm, AddedToCart, type CartPick } from "@/components/shop/AddToCartConfirm";
 import { btn } from "@/lib/ui";
 import NotFound from "./NotFound";
 
@@ -19,7 +20,9 @@ export default function ProductDetail() {
   const [imageIndex, setImageIndex] = useState(0);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [sku, setSku] = useState<string | undefined>(undefined);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<CartPick | null>(null);
+  const [added, setAdded] = useState<{ pick: CartPick; count: number } | null>(null);
 
   usePageMeta({
     title: visible?.name ?? "Producto",
@@ -34,11 +37,31 @@ export default function ProductDetail() {
   const hasVariants = !!p.variants?.length;
   const stock = hasVariants ? (sku ? availableStock(p, sku) : undefined) : availableStock(p);
   const purchasable = canPurchase(p, sku);
-  const images = p.images.map((src, i) => ({ src, alt: `${p.name} — imagen ${i + 1}`, caption: p.name, credit: p.credits ? `Diseño: ${p.credits}` : undefined }));
+  // La guía de talles es una imagen más de la galería (archivo con "talles" en el nombre).
+  const guideIndex = p.images.findIndex((src) => /talles/i.test(src));
+  const images = p.images.map((src, i) => ({ src, alt: i === guideIndex ? `${p.name} — guía de talles` : `${p.name} — imagen ${i + 1}`, caption: p.name, credit: p.credits ? `Diseño: ${p.credits}` : undefined }));
 
+  // 1) Validar y pedir confirmación; 2) recién al confirmar se agrega y se muestra el detalle.
   const handleAdd = () => {
-    const r = addItem(p.id, sku, 1);
-    setMessage(r.ok ? { ok: true, text: "Agregado al carrito." } : { ok: false, text: r.reason });
+    setAdded(null);
+    if (hasVariants && !sku) return setError("Elegí un talle.");
+    if (!purchasable) return setError("Este producto no está disponible para la venta.");
+    const v = p.variants?.find((x) => x.sku === sku);
+    setError(null);
+    setPending({
+      name: p.name,
+      image: p.images[0],
+      details: [v?.size && `Talle ${v.size}`, v?.color].filter(Boolean) as string[],
+      price: p.price,
+      quantity: 1,
+    });
+  };
+  const confirmAdd = () => {
+    if (!pending) return;
+    const r = addItem(p.id, sku, pending.quantity);
+    if (r.ok) setAdded({ pick: pending, count: useCartStore.getState().lines.reduce((n, l) => n + l.quantity, 0) });
+    else setError(r.reason);
+    setPending(null);
   };
 
   return (
@@ -117,7 +140,13 @@ export default function ProductDetail() {
                   <dd className="px-4 py-3 border-t border-border font-semibold">{p.printing}</dd>
                 </>
               )}
-              {forSale && typeof stock === "number" && (
+              {forSale && p.onDemand && (
+                <>
+                  <dt className="label text-muted-foreground px-4 py-3 border-t border-border">Stock</dt>
+                  <dd className="px-4 py-3 border-t border-border font-semibold">A pedido</dd>
+                </>
+              )}
+              {forSale && !p.onDemand && typeof stock === "number" && (
                 <>
                   <dt className="label text-muted-foreground px-4 py-3 border-t border-border">Stock</dt>
                   <dd className="px-4 py-3 border-t border-border font-semibold">{stock > 0 ? `${stock} disponible${stock === 1 ? "" : "s"}` : "Sin stock"}</dd>
@@ -129,16 +158,24 @@ export default function ProductDetail() {
               <>
                 {hasVariants && (
                   <fieldset className="mb-6">
-                    <legend className="label text-muted-foreground mb-3">Talle</legend>
+                    <legend className="label text-muted-foreground mb-3 w-full flex flex-wrap justify-between gap-2">
+                      <span>{p.variants!.some((v) => v.color) ? "Talle · Color" : "Talle"}</span>
+                      {guideIndex >= 0 && (
+                        <button type="button" onClick={() => { setImageIndex(guideIndex); setLightbox(guideIndex); }} className="underline underline-offset-4 decoration-2 hover:bg-accent">
+                          Ver guía de talles
+                        </button>
+                      )}
+                    </legend>
                     <div className="flex flex-wrap gap-2">
                       {p.variants!.map((v) => (
                         <button
                           key={v.sku}
                           type="button"
-                          disabled={v.stock <= 0}
+                          disabled={!p.onDemand && (v.stock ?? 0) <= 0}
                           onClick={() => {
                             setSku(v.sku);
-                            setMessage(null);
+                            setError(null);
+                            setAdded(null);
                           }}
                           aria-pressed={sku === v.sku}
                           className={`min-w-12 min-h-[44px] px-3 border-2 border-foreground label transition-colors ${
@@ -151,20 +188,16 @@ export default function ProductDetail() {
                     </div>
                   </fieldset>
                 )}
-                <button type="button" onClick={handleAdd} disabled={!purchasable} className={`${btn.primary} w-full md:w-auto`}>
+                <button type="button" onClick={handleAdd} disabled={!forSale} className={`${btn.primary} w-full md:w-auto`}>
                   Agregar al carrito <ShoppingBag className="w-4 h-4" />
                 </button>
-                {message && (
-                  <p role="status" className={`mt-4 label ${message.ok ? "" : "text-destructive"}`}>
-                    {message.ok && <Check className="inline w-4 h-4 mr-1" />}
-                    {message.text}{" "}
-                    {message.ok && (
-                      <Link to="/cart" className="underline underline-offset-4 decoration-2">
-                        Ver carrito
-                      </Link>
-                    )}
+                {error && (
+                  <p role="alert" className="mt-4 label text-destructive">
+                    {error}
                   </p>
                 )}
+                {added && <AddedToCart pick={added.pick} cartCount={added.count} onClose={() => setAdded(null)} />}
+                <AddToCartConfirm pick={pending} onConfirm={confirmAdd} onCancel={() => setPending(null)} />
               </>
             ) : (
               <Notice title={p.status === "ARCHIVE" ? "Pieza de archivo" : "No disponible para la venta"}>

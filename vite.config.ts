@@ -11,6 +11,13 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
+    // Polling en lugar de fs.watch: en Windows, copiar una imagen grande a /public deja el archivo bloqueado (EBUSY)
+    // y fs.watch tira abajo el servidor. No se puede ignorar /public: Vite necesita verlo para servir archivos nuevos.
+    watch: {
+      usePolling: true,
+      interval: 300,
+      binaryInterval: 1500,
+    },
   },
   plugins: [
     react(),
