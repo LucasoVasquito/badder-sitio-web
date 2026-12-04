@@ -8,8 +8,19 @@ export interface StudioService {
   brief: string;
   includes: string[];
   examples: { label: string; to: string }[];
+  /**
+   * Quiénes lo hacen: ids de src/data/people.ts. Se muestra en la ventana de cada servicio (home → Studio).
+   * TODO: asignación deducida de los roles de people.ts; confirmar con BADDER.
+   */
+  team?: string[];
   confirmed: boolean;
 }
+
+/** Mail de consulta prearmado para un servicio. */
+export const consultHref = (email: string, service: string) =>
+  `mailto:${email}?subject=${encodeURIComponent(`Estudio — ${service}`)}&body=${encodeURIComponent(
+    `Hola BADDER, quiero consultar por: ${service}.\n\nSobre el proyecto:\nFechas / plazos:\nLinks:\n`
+  )}`;
 
 export interface StudioArea {
   id: string;
@@ -30,6 +41,7 @@ export const studioAreas: StudioArea[] = [
         brief: "Mezcla de tracks de música electrónica a partir de stems.",
         includes: ["Recepción de stems", "Devolución sobre la estructura del track", "Mezcla final"],
         examples: [{ label: "Releases de Uriel Galeano y Anguis", to: "/music#releases" }],
+        team: ["uriel-galeano", "anguis"],
         confirmed: true,
       },
       {
@@ -38,6 +50,7 @@ export const studioAreas: StudioArea[] = [
         brief: "Master de tracks y de sets grabados para que suenen en el club y en plataformas.",
         includes: ["Master estéreo", "Control de rango dinámico", "Versiones para streaming y club, a consultar"],
         examples: [{ label: "Master de los DJ sets de BADDER", to: "/music#dj-sets" }],
+        team: ["uriel-galeano", "anguis"],
         confirmed: true,
       },
       {
@@ -49,6 +62,7 @@ export const studioAreas: StudioArea[] = [
           { label: "Emergent x Badder", to: "/archive/emergent" },
           { label: "Badder Showcase — Uriel Galeano", to: "/archive/video-4" },
         ],
+        team: ["uriel-galeano", "anguis", "juan-francisco-arias"],
         confirmed: true,
       },
       {
@@ -57,6 +71,7 @@ export const studioAreas: StudioArea[] = [
         brief: "Producción de tracks y EPs de música electrónica.",
         includes: ["Alcance a definir en cada consulta"],
         examples: [{ label: "Not Rules EP", to: "/music#releases" }],
+        team: ["uriel-galeano", "anguis"],
         confirmed: true,
       },
       {
@@ -83,6 +98,7 @@ export const studioAreas: StudioArea[] = [
           { label: "011 — Capital Federal", to: "/archive/capital" },
           { label: "Sesión Drop 3", to: "/archive/drop-3" },
         ],
+        team: ["juan-francisco-arias"],
         confirmed: true,
       },
       {
@@ -91,6 +107,7 @@ export const studioAreas: StudioArea[] = [
         brief: "Fotografía y video de fechas, showcases y ciclos.",
         includes: ["Fotos y video del evento", "Piezas cortas para redes"],
         examples: [{ label: "Badder Showcase — Rosset Club", to: "/archive/rosset" }],
+        team: ["juan-francisco-arias"],
         confirmed: true,
       },
       {
@@ -99,6 +116,7 @@ export const studioAreas: StudioArea[] = [
         brief: "Entrevistas, sets y piezas audiovisuales: desde el registro hasta la edición final.",
         includes: ["Edición", "Color", "Formatos para YouTube, Reels y TikTok"],
         examples: [{ label: "Badder Interview: Lucas Ferro x Luis Zerillo", to: "/archive/video-1" }],
+        team: ["juan-francisco-arias"],
         confirmed: true,
       },
       {
@@ -110,6 +128,7 @@ export const studioAreas: StudioArea[] = [
           { label: "You Look At Me — Visual concept", to: "/archive/you-look-at-me" },
           { label: "Motion flyers", to: "/archive?filter=video" },
         ],
+        team: ["juan-francisco-arias"],
         confirmed: true,
       },
     ],
@@ -125,6 +144,7 @@ export const studioAreas: StudioArea[] = [
         brief: "Flyers y piezas gráficas para fechas, ciclos y lanzamientos.",
         includes: ["Flyer principal", "Adaptaciones para redes", "Versión animada, a consultar"],
         examples: [{ label: "Flyers en el archivo", to: "/archive?filter=graphic-design" }],
+        team: ["lucas-nicolas-bengochea", "javier-almiron"],
         confirmed: true,
       },
       {
@@ -133,6 +153,7 @@ export const studioAreas: StudioArea[] = [
         brief: "Presskits para DJs y productores, listos para mandar a bookers y clubes.",
         includes: ["Diseño del documento", "Textos e imágenes del artista", "Versión PDF"],
         examples: [{ label: "Presskits de Uriel Galeano y Anguis", to: "/music#artists" }],
+        team: ["lucas-nicolas-bengochea", "juan-francisco-arias"],
         confirmed: true,
       },
       {
@@ -144,6 +165,7 @@ export const studioAreas: StudioArea[] = [
           { label: "Identidad BADDER — Drop 1", to: "/archive/drop-1" },
           { label: "Drop 3", to: "/archive/drop-3" },
         ],
+        team: ["lucas-nicolas-bengochea", "javier-almiron"],
         confirmed: true,
       },
       {

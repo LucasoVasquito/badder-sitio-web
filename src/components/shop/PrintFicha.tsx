@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 import { PRINT_SIZES_CM, type PrintFrame, type PrintSize, type Product } from "@/data/products";
-import { formatPrice, isForSale } from "@/lib/commerce";
+import { formatPrice, isForSale, optionLabels, printSku } from "@/lib/commerce";
 import { useCartStore } from "@/store/cartStore";
 import { contact } from "@/data/site";
 import { FontCycleTitle } from "@/components/flyer";
@@ -178,11 +178,12 @@ function Ficha({ print, onClose }: { print: Product; onClose: () => void }) {
     if (!forSale) return;
     setMsg("");
     setAdded(null);
-    setPending({ name: print.name, image: print.images[0], details: [`Medida ${size}`, frame === "sin marco" ? "Sin marco" : `Marco ${frame}`], price, quantity: 1 });
+    setPending({ name: print.name, image: print.images[0], details: optionLabels(print, printSku(size, frame)), price, quantity: 1 });
   };
   const confirmAdd = () => {
     if (!pending) return;
-    const r = addItem(print.id);
+    // La medida y el marco quedan en la línea del carrito, y con ellos el precio de esa medida.
+    const r = addItem(print.id, printSku(size, frame));
     if (r.ok) setAdded({ pick: pending, count: useCartStore.getState().lines.reduce((n, l) => n + l.quantity, 0) });
     else setMsg(r.reason ?? "No se pudo agregar.");
     setPending(null);

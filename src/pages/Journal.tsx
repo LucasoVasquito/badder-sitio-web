@@ -51,7 +51,7 @@ export default function Journal() {
             <article className="md:col-span-7 group">
               <Link to={`/culture/${lead.id}`} className="block">
                 <div className="aspect-[16/10] overflow-hidden bg-secondary">
-                  <SmartImage src={lead.cover} alt="" className="w-full h-full object-cover" />
+                  <SmartImage src={lead.cover} alt="" className="w-full h-full object-cover" style={{ objectPosition: lead.focus }} />
                 </div>
                 <div className="mt-4 label text-muted-foreground flex gap-3">
                   <span className="text-foreground">{lead.category}</span>
@@ -69,7 +69,7 @@ export default function Journal() {
                 <li key={a.id} className="border-b border-border">
                   <Link to={`/culture/${a.id}`} className="group flex gap-4 py-5">
                     <div className="w-28 aspect-square shrink-0 overflow-hidden bg-secondary">
-                      <SmartImage src={a.cover} alt="" className="w-full h-full object-cover" />
+                      <SmartImage src={a.cover} alt="" className="w-full h-full object-cover" style={{ objectPosition: a.focus }} />
                     </div>
                     <div className="min-w-0">
                       <div className="label text-muted-foreground flex gap-3">

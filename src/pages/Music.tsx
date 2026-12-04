@@ -71,7 +71,14 @@ export default function Music() {
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-12">
             {releases.map((r) => (
               <li key={r.id} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-5 items-start">
-                <img src={r.cover} alt={`Portada de ${r.title}, de ${r.artist}`} loading="lazy" className="w-full aspect-square object-contain bg-secondary" />
+                {r.cover ? (
+                  <img src={r.cover} alt={`Portada de ${r.title}, de ${r.artist}`} loading="lazy" className="w-full aspect-square object-contain bg-secondary" />
+                ) : (
+                  // Sin tapa oficial: bloque tipográfico con el título
+                  <div aria-hidden className="w-full aspect-square bg-secondary flex items-center justify-center p-4 text-center font-display text-3xl leading-none uppercase [overflow-wrap:anywhere]">
+                    {r.title}
+                  </div>
+                )}
                 <div className="min-w-0">
                   <div className="label text-muted-foreground">
                     {r.type} · {r.artist}
@@ -88,7 +95,8 @@ export default function Music() {
                           <span className="label text-muted-foreground w-5 shrink-0">{n + 1}</span>
                           <span className="flex-1 min-w-0 truncate">{t.title}</span>
                           {t.preview && <span className="label text-muted-foreground">Preview</span>}
-                          {idx >= 0 ? <PlayButton trackIndex={idx} /> : <span className="label text-muted-foreground">Sin audio</span>}
+                          {t.duration && <span className="label text-muted-foreground tabular-nums">{t.duration}</span>}
+                          {idx >= 0 ? <PlayButton trackIndex={idx} /> : r.links.length === 0 && <span className="label text-muted-foreground">Sin audio</span>}
                         </li>
                       );
                     })}
@@ -144,7 +152,8 @@ export default function Music() {
           <SectionTitle id="artists" title="Artistas" count={artists.length} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
             {artists.map((a) => {
-              const own = releases.filter((r) => r.artist === a.name);
+              // Incluye colaboraciones ("PM199X · Uriel Galeano · Pollini", "Anguis ft. Ocampo")
+              const own = releases.filter((r) => r.artist.includes(a.artistName ?? a.name));
               return (
                 <article key={a.id} className="grid grid-cols-5 gap-5">
                   {a.presskit && (
@@ -156,7 +165,7 @@ export default function Music() {
                   )}
                   <div className={a.presskit ? "col-span-3" : "col-span-5"}>
                     <h3 className="font-display text-h2">{a.name}</h3>
-                    <p className="mt-2 label text-muted-foreground">{a.roles}</p>
+                    {a.roles && <p className="mt-2 label text-muted-foreground">{a.roles}</p>}
                     {own.length > 0 && (
                       <ul className="mt-4 space-y-1">
                         {own.map((r) => (

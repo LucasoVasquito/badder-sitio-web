@@ -53,6 +53,8 @@ export interface Article {
   date: string;
   category: CultureCategory;
   cover: string;
+  /** Punto de la portada que queda centrado al recortarla (CSS object-position), p. ej. "50% 55%". */
+  focus: string;
   images: { src: string; caption?: string }[];
   references: { text: string; url?: string }[];
   related: string[];
@@ -72,6 +74,7 @@ export const articles: Article[] = Object.values(files)
       date: str(data.date),
       category: CULTURE_CATEGORIES.includes(category) ? category : "CULTURE",
       cover: str(data.cover),
+      focus: str(data.focus) || "50% 50%",
       images: list(data.images).map((s) => {
         const p = pair(s);
         return { src: p.text, caption: p.url };

@@ -120,7 +120,7 @@ export default function CultureArticle() {
               {related.map((r) => (
                 <li key={r.id}>
                   <Link to={`/culture/${r.id}`} className="group flex gap-4">
-                    <img src={r.cover} alt="" loading="lazy" className="w-28 aspect-square object-cover shrink-0" />
+                    <img src={r.cover} alt="" loading="lazy" className="w-28 aspect-square object-cover shrink-0" style={{ objectPosition: r.focus }} />
                     <div className="min-w-0">
                       <div className="label text-muted-foreground">
                         {r.category} · {formatDate(r.date)}

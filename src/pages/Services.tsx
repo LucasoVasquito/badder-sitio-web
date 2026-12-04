@@ -1,14 +1,11 @@
 import { Link } from "react-router-dom";
 import PageHeader from "@/components/site/PageHeader";
-import { studioAreas, studioCases } from "@/data/studio";
+import { consultHref, studioAreas, studioCases } from "@/data/studio";
 import { contact } from "@/data/site";
 import { btn } from "@/lib/ui";
 import { usePageMeta } from "@/lib/usePageMeta";
 
-const consult = (service: string) =>
-  `mailto:${contact.email}?subject=${encodeURIComponent(`Estudio — ${service}`)}&body=${encodeURIComponent(
-    `Hola BADDER, quiero consultar por: ${service}.\n\nSobre el proyecto:\nFechas / plazos:\nLinks:\n`
-  )}`;
+const consult = (service: string) => consultHref(contact.email, service);
 
 export default function Services() {
   usePageMeta({

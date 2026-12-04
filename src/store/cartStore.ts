@@ -21,6 +21,16 @@ interface CartState {
 
 const sameLine = (l: CartLine, productId: number, sku?: string) => l.productId === productId && l.sku === sku;
 
+/** Stock que le queda a esta línea. En productos sin variantes (cuadros) el stock es uno solo para todas sus líneas. */
+const lineStock = (lines: CartLine[], productId: number, sku?: string) => {
+  const p = getProduct(productId);
+  if (!p) return 0;
+  const stock = availableStock(p, sku);
+  if (p.variants?.length || p.onDemand) return stock;
+  const others = lines.filter((l) => l.productId === productId && l.sku !== sku).reduce((n, l) => n + l.quantity, 0);
+  return Math.max(0, stock - others);
+};
+
 /** Descarta líneas que ya no se pueden comprar y ajusta cantidades al stock actual. */
 const sanitize = (lines: CartLine[]): CartLine[] =>
   lines.flatMap((l) => {
@@ -38,9 +48,10 @@ export const useCartStore = create<CartState>()(
         const p = getProduct(productId);
         if (!p) return { ok: false, reason: "Producto no encontrado." };
         if (p.variants?.length && !sku) return { ok: false, reason: "Elegí un talle." };
+        if (p.format === "print" && !sku) return { ok: false, reason: "Elegí medida y marco." };
         if (!canPurchase(p, sku)) return { ok: false, reason: "Este producto no está disponible para la venta." };
 
-        const stock = availableStock(p, sku);
+        const stock = lineStock(get().lines, productId, sku);
         const existing = get().lines.find((l) => sameLine(l, productId, sku));
         const next = (existing?.quantity ?? 0) + quantity;
         if (next > stock) return { ok: false, reason: `Solo hay ${stock} unidad${stock === 1 ? "" : "es"} disponible${stock === 1 ? "" : "s"}.` };
@@ -55,7 +66,7 @@ export const useCartStore = create<CartState>()(
       setQuantity: (productId, sku, quantity) => {
         const p = getProduct(productId);
         if (!p) return;
-        const qty = Math.min(Math.max(1, Math.floor(quantity)), availableStock(p, sku));
+        const qty = Math.min(Math.max(1, Math.floor(quantity)), lineStock(get().lines, productId, sku));
         set({ lines: get().lines.map((l) => (sameLine(l, productId, sku) ? { ...l, quantity: qty } : l)) });
       },
       removeItem: (productId, sku) => set({ lines: get().lines.filter((l) => !sameLine(l, productId, sku)) }),

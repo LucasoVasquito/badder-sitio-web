@@ -1,14 +1,16 @@
 import { useFontCycle } from "./home/useFontCycle";
 
 const MONO = "'IBM Plex Mono',monospace";
-const CREW: [string, string][] = [
-  ["Lucas Nicolas Bengochea", "Diseño · flyers · motion"],
-  ["Juan Francisco Arias", "Fotografía · diseño"],
-  ["Uriel Galeano", "Música"],
-  ["Francisco Anguis", "Música"],
-  ["Javier Almiron", "Diseño"],
-  ["Facundo Coppa", "Diseño"],
-  ["Nahuel Bengochea", "Diseño · motion"],
+// Roles: pendientes de definir (se sacaron hasta tenerlos bien). Para volver a mostrarlos, sumar el rol a cada nombre.
+const CREW: string[] = [
+  "Lucas Nicolas Bengochea",
+  "Juan Francisco Arias",
+  "Uriel Galeano",
+  "Francisco Anguis",
+  "Juani Pollini",
+  "Javier Almiron",
+  "Facundo Coppa",
+  "Nahuel Bengochea",
 ];
 
 // 08 About + Crew — tal cual la maqueta. El bloque Crew conserva el ancla #crew (enlaces de créditos).
@@ -26,10 +28,9 @@ export default function AboutSection() {
         </div>
         <div id="crew" style={{ display: "flex", flexDirection: "column", borderTop: "3px solid #0A0A09", scrollMarginTop: 96 }}>
           <span style={{ fontFamily: MONO, fontSize: 13, letterSpacing: ".16em", textTransform: "uppercase", padding: "14px 0", borderBottom: "1px solid #0A0A09" }}>Crew</span>
-          {CREW.map(([n, r]) => (
-            <div key={n} className="hv-crew" style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "14px 0", borderBottom: "1px solid #0A0A09" }}>
+          {CREW.map((n) => (
+            <div key={n} className="hv-crew" style={{ padding: "14px 0", borderBottom: "1px solid #0A0A09" }}>
               <span style={{ fontFamily: "'Roboto Condensed Bold',sans-serif", fontSize: 26, textTransform: "uppercase" }}>{n}</span>
-              <span style={{ fontFamily: MONO, fontSize: 13, textAlign: "right" }}>{r}</span>
             </div>
           ))}
         </div>

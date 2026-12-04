@@ -21,7 +21,7 @@ export default function ArtistsSection() {
               className="bg-background p-6 flex flex-col gap-4"
             >
                             <h3 className="font-display text-h2">{p.name}</h3>
-              <p className="label text-muted-foreground leading-relaxed">{p.roles}</p>
+              {p.roles && <p className="label text-muted-foreground leading-relaxed">{p.roles}</p>}
 
               {p.presskit && (
                 <a href={p.presskit.url} target="_blank" rel="noopener noreferrer" className="group mt-2 block">

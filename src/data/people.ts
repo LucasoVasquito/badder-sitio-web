@@ -11,6 +11,8 @@ export interface Person {
   id: string;
   name: string;
   roles: string;
+  /** Nombre artístico con el que figura en los lanzamientos (si no es el mismo que `name`). */
+  artistName?: string;
   /** Aparece en MUSIC → Artists */
   artist?: boolean;
   presskit?: {
@@ -46,6 +48,7 @@ export const people: Person[] = [
     },
     links: [],
   },
+  { id: "juani-pollini", name: "Juani Pollini", artistName: "Pollini", roles: "", artist: true, links: [] },
   { id: "lucas-nicolas-bengochea", name: "Lucas Nicolas Bengochea", roles: "Branding, diseño y dirección de arte", links: [] },
   { id: "javier-almiron", name: "Javier Almirón", roles: "Branding, diseño y dirección de arte", links: [] },
   { id: "juan-francisco-arias", name: "Juan Francisco Arias (wacho.ph)", roles: "Fotografía, video, visuales y dirección de arte", links: [] },

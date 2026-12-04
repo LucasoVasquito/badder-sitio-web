@@ -1,18 +1,22 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
-import { studioAreas } from "@/data/studio";
+import { AnimatePresence, motion } from "framer-motion";
+import { consultHref, studioAreas } from "@/data/studio";
+import { people } from "@/data/people";
+import { contact } from "@/data/site";
 import { useFontCycle } from "./useFontCycle";
 
 const MONO = "'IBM Plex Mono',monospace";
 const INK = "#0A0A09";
 const PAPER = "#F2EFE6";
 const TAPE = "rgba(214,206,180,.85)";
+const CARD_W = 320;
 
 /**
- * Imagen de trabajo por servicio (de public/). null = TODO: falta una imagen propia del servicio.
- * Los servicios salen de src/data/studio.ts (solo los confirmados).
+ * Imagen de trabajo por servicio (de public/). OCULTA por ahora: la reemplaza la ventana de información.
+ * Para volver a mostrarla dentro de la ventana, poner SHOW_WORK_IMAGE en true. null = falta imagen propia.
  */
+const SHOW_WORK_IMAGE = false;
 const WORK: Record<string, string | null> = {
   mixing: "/img/cover-not-rules.webp",
   mastering: "/img/cover-beeacks.webp",
@@ -25,40 +29,46 @@ const WORK: Record<string, string | null> = {
   flyers: "/img/f-4.webp",
   presskits: "/_thumbs/presskits/presskit (1).png",
   identity: "/img/p-drop3.webp",
-  web: null, // TODO: captura del sitio o de un proyecto web
+  web: null,
 };
 
 const services = studioAreas.flatMap((a) => a.services.filter((s) => s.confirmed).map((s) => ({ ...s, area: a.title })));
+const personById = new Map(people.map((p) => [p.id, p]));
 
-// 03 Studio — sección nueva (v3). Menú de flyer con los servicios reales; al pasar (o tocar) un servicio aparece
-// una imagen de trabajo pegada con cinta que sigue levemente al cursor. Fondo acento A (alternancia de la home).
+// 03 Studio — menú de flyer con los servicios reales. Al pasar el mouse (o tocar, o enfocar con teclado) un servicio
+// se abre una ventana fija junto a él con la info básica, quiénes lo hacen y un botón de contacto.
+// La ventana no sigue al cursor para que se pueda llegar a su botón. Fondo acento A (alternancia de la home).
 export default function StudioSection() {
   const title = useFontCycle("studio");
   const [active, setActive] = useState<string | null>(null);
+  const [pos, setPos] = useState({ left: 0, top: 0 });
   const listRef = useRef<HTMLDivElement>(null);
   const lastPointer = useRef("mouse");
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 160, damping: 22 });
-  const sy = useSpring(y, { stiffness: 160, damping: 22 });
 
-  const place = (clientX: number, clientY: number) => {
-    const r = listRef.current?.getBoundingClientRect();
-    if (!r) return;
-    x.set(clientX - r.left);
-    y.set(clientY - r.top);
+  // Ubica la ventana junto al servicio, sin salirse del ancho de la lista (en mobile ocupa todo el ancho, bajo la fila).
+  const openAt = (id: string, row: HTMLElement) => {
+    const list = listRef.current?.getBoundingClientRect();
+    if (!list) return;
+    const r = row.getBoundingClientRect();
+    const narrow = list.width < CARD_W * 1.8;
+    const left = narrow ? 0 : Math.min(Math.max(0, r.right - list.left - CARD_W * 0.55), list.width - CARD_W);
+    const top = narrow ? r.bottom - list.top + 6 : r.top - list.top + r.height / 2 - 24;
+    setPos({ left, top });
+    setActive(id);
   };
-  const placeAtRow = (el: HTMLElement) => {
-    const r = listRef.current?.getBoundingClientRect();
-    const e = el.getBoundingClientRect();
-    if (!r) return;
-    x.set(Math.min(e.right - r.left - 90, r.width - 120));
-    y.set(e.top - r.top + e.height / 2);
-  };
+
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setActive(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active]);
 
   const current = services.find((s) => s.id === active);
-  const img = current ? WORK[current.id] : null;
-  const rot = current ? ((services.indexOf(current) % 3) - 1) * 4 : 0;
+  const team = (current?.team ?? []).map((id) => personById.get(id)).filter(Boolean) as typeof people;
+  const img = current && SHOW_WORK_IMAGE ? WORK[current.id] : null;
+  const rot = current ? ((services.indexOf(current) % 3) - 1) * 1.5 : 0;
+  const narrow = (listRef.current?.getBoundingClientRect().width ?? 1000) < CARD_W * 1.8;
 
   return (
     <section id="studio" data-screen-label="03 Studio" style={{ position: "relative", overflow: "hidden", background: "var(--a-c,#FF2B1C)", color: INK, padding: "clamp(60px,8vw,120px) clamp(16px,3vw,40px)" }}>
@@ -67,14 +77,10 @@ export default function StudioSection() {
 
       <div style={{ position: "relative", display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
         <h2 {...title.bind} className="t-studio" style={{ margin: 0, cursor: "pointer", fontFamily: title.fontFamily, fontWeight: 400, fontSize: "clamp(64px,12vw,210px)", lineHeight: 0.85, textTransform: "uppercase", color: PAPER, textShadow: `6px 6px 0 ${INK}`, transform: "rotate(-2deg)", transformOrigin: "left bottom" }}>Studio</h2>
-        <p style={{ margin: 0, maxWidth: "34ch", fontFamily: "'Newsreader',serif", fontStyle: "italic", fontSize: "clamp(20px,1.8vw,26px)", lineHeight: 1.3, textWrap: "pretty" }}>
-          Sonido, imagen y diseño para artistas, sellos y proyectos: lo mismo que hacemos para BADDER.
-        </p>
       </div>
 
       <div
         ref={listRef}
-        onPointerMove={(e) => e.pointerType === "mouse" && place(e.clientX, e.clientY)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
         style={{ position: "relative", marginTop: "clamp(36px,5vw,64px)", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", columnGap: "clamp(24px,4vw,64px)", borderTop: `3px solid ${INK}` }}
       >
@@ -83,21 +89,20 @@ export default function StudioSection() {
             key={s.id}
             type="button"
             className="hv-svc"
-            aria-pressed={active === s.id}
+            aria-expanded={active === s.id}
+            aria-controls="studio-info"
             aria-label={`${s.name}: ${s.brief}`}
-            onPointerEnter={(e) => e.pointerType === "mouse" && setActive(s.id)}
+            onPointerEnter={(e) => e.pointerType === "mouse" && openAt(s.id, e.currentTarget)}
             onFocus={(e) => {
               // Solo foco de teclado: el tap también enfoca en Android y ya lo resuelve onClick.
-              if (!e.currentTarget.matches(":focus-visible")) return;
-              setActive(s.id);
-              placeAtRow(e.currentTarget);
+              if (e.currentTarget.matches(":focus-visible")) openAt(s.id, e.currentTarget);
             }}
             onPointerDown={(e) => (lastPointer.current = e.pointerType)}
             onClick={(e) => {
-              // Táctil: tocar activa, tocar de nuevo desactiva. (Safari iOS no expone pointerType en el click.)
+              // Táctil: tocar abre, tocar de nuevo cierra. (Safari iOS no expone pointerType en el click.)
               if (lastPointer.current !== "mouse") {
-                setActive((a) => (a === s.id ? null : s.id));
-                placeAtRow(e.currentTarget);
+                if (active === s.id) setActive(null);
+                else openAt(s.id, e.currentTarget);
               }
             }}
             style={{ all: "unset", cursor: "pointer", display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 14, alignItems: "baseline", padding: "14px 0", minHeight: 44, borderBottom: `1px solid ${INK}`, transition: "transform .15s" }}
@@ -110,29 +115,58 @@ export default function StudioSection() {
           </button>
         ))}
 
-        {/* Imagen de trabajo pegada con cinta */}
-        <motion.div aria-hidden style={{ position: "absolute", left: 0, top: 0, x: sx, y: sy, pointerEvents: "none", zIndex: 4 }}>
-          <AnimatePresence>
-            {current && (
-              <motion.div
-                key={current.id}
-                initial={{ opacity: 0, scale: 0.85, rotate: rot - 6 }}
-                animate={{ opacity: 1, scale: 1, rotate: rot }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ type: "spring", stiffness: 260, damping: 18 }}
-                style={{ position: "absolute", left: 24, top: -110, width: "clamp(150px,18vw,240px)", background: PAPER, padding: 8, boxShadow: `6px 6px 0 ${INK}` }}
+        {/* Ventana de información del servicio, pegada con cinta */}
+        <AnimatePresence>
+          {current && (
+            <motion.div
+              id="studio-info"
+              role="region"
+              aria-label={`${current.name}: información`}
+              key={current.id}
+              initial={{ opacity: 0, scale: 0.92, rotate: rot - 3 }}
+              animate={{ opacity: 1, scale: 1, rotate: rot }}
+              exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.12 } }}
+              transition={{ type: "spring", stiffness: 320, damping: 24 }}
+              style={{ position: "absolute", left: pos.left, top: pos.top, width: narrow ? "100%" : CARD_W, zIndex: 4, background: INK, color: PAPER, padding: 18, boxShadow: `6px 6px 0 ${PAPER}`, transformOrigin: "top left" }}
+            >
+              <div aria-hidden style={{ position: "absolute", left: "34%", top: -12, width: 80, height: 22, background: TAPE, transform: "rotate(-4deg)" }} />
+              {narrow && (
+                <button type="button" onClick={() => setActive(null)} aria-label="Cerrar" style={{ all: "unset", cursor: "pointer", position: "absolute", right: 6, top: 4, width: 44, height: 44, display: "grid", placeItems: "center", fontFamily: MONO, fontSize: 22 }}>
+                  ×
+                </button>
+              )}
+              <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--a-c,#FF2B1C)" }}>{current.area}</div>
+              <div style={{ marginTop: 6, fontFamily: "'Roboto Condensed Bold',sans-serif", fontSize: 24, lineHeight: 1.05, textTransform: "uppercase", paddingRight: narrow ? 36 : 0 }}>{current.name}</div>
+              {img && <img src={img} alt="" decoding="async" style={{ marginTop: 12, width: "100%", aspectRatio: "16/10", objectFit: "cover", display: "block" }} />}
+              {current.includes.length > 0 && (
+                <ul style={{ margin: "12px 0 0", padding: 0, listStyle: "none", fontFamily: "'Newsreader',serif", fontSize: 16, lineHeight: 1.35 }}>
+                  {current.includes.map((it) => (
+                    <li key={it} style={{ display: "flex", gap: 8 }}>
+                      <span aria-hidden style={{ color: "var(--a-c,#FF2B1C)" }}>→</span>
+                      {it}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {team.length > 0 && (
+                <div style={{ marginTop: 14, paddingTop: 10, borderTop: `1px dashed rgba(242,239,230,.35)` }}>
+                  <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: ".16em", textTransform: "uppercase", opacity: 0.7 }}>Equipo</div>
+                  <ul style={{ margin: "6px 0 0", padding: 0, listStyle: "none", fontFamily: MONO, fontSize: 13, lineHeight: 1.5, letterSpacing: ".04em" }}>
+                    {team.map((p) => (
+                      <li key={p.id}>{p.name}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <a
+                href={consultHref(contact.email, current.name)}
+                style={{ marginTop: 16, display: "flex", alignItems: "center", justifyContent: "center", minHeight: 44, background: "var(--a-c,#FF2B1C)", color: INK, fontFamily: "'Roboto Condensed Bold',sans-serif", fontSize: 20, textTransform: "uppercase", textDecoration: "none" }}
               >
-                <div style={{ position: "absolute", left: "30%", top: -12, width: 80, height: 22, background: TAPE, transform: "rotate(-4deg)" }} />
-                {img ? (
-                  <img src={img} alt="" decoding="async" style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover", display: "block" }} />
-                ) : (
-                  <div style={{ aspectRatio: "4/5", display: "flex", alignItems: "center", justifyContent: "center", background: INK, color: PAPER, fontFamily: MONO, fontSize: 12, letterSpacing: ".12em", textAlign: "center", padding: 12 }}>TODO: imagen de {current.name}</div>
-                )}
-                <span style={{ display: "block", marginTop: 6, fontFamily: MONO, fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase" }}>{current.area}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
+                Consultar →
+              </a>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <div style={{ position: "relative", display: "flex", justifyContent: "flex-end", marginTop: "clamp(40px,5vw,72px)" }}>

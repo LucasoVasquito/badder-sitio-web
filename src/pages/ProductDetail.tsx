@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
-import { getProduct, isForSale, canPurchase, availableStock, displayStatus, formatPrice, commerce } from "@/lib/commerce";
+import { getProduct, isForSale, canPurchase, availableStock, displayStatus, formatPrice, commerce, optionLabels } from "@/lib/commerce";
 import { contact } from "@/data/site";
 import { usePageMeta } from "@/lib/usePageMeta";
 import Lightbox from "@/components/site/Lightbox";
@@ -46,12 +46,11 @@ export default function ProductDetail() {
     setAdded(null);
     if (hasVariants && !sku) return setError("Elegí un talle.");
     if (!purchasable) return setError("Este producto no está disponible para la venta.");
-    const v = p.variants?.find((x) => x.sku === sku);
     setError(null);
     setPending({
       name: p.name,
       image: p.images[0],
-      details: [v?.size && `Talle ${v.size}`, v?.color].filter(Boolean) as string[],
+      details: optionLabels(p, sku),
       price: p.price,
       quantity: 1,
     });

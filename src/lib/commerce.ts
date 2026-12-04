@@ -1,4 +1,4 @@
-import { products, type Product, type ProductVariant } from "@/data/products";
+import { products, type PrintFrame, type PrintSize, type Product, type ProductVariant } from "@/data/products";
 
 // Configuración de compras. Todo queda deshabilitado hasta que exista un receptor real de pedidos.
 // Ver CONTENIDO.md → "Activar compras online".
@@ -23,6 +23,30 @@ export const publicProducts = () => products.filter((p) => p.listed);
 export const getVariant = (product: Product, sku?: string): ProductVariant | undefined =>
   sku ? product.variants?.find((v) => v.sku === sku) : undefined;
 
+/** Cuadros: la medida y el marco elegidos viajan en el sku de la línea del carrito: "PRINT|A3|negro". */
+export const printSku = (size: PrintSize, frame: PrintFrame) => `PRINT|${size}|${frame}`;
+
+export const getPrintOption = (product: Product, sku?: string): { size: PrintSize; frame: PrintFrame } | undefined => {
+  if (product.format !== "print" || !sku?.startsWith("PRINT|")) return undefined;
+  const [, size, frame] = sku.split("|") as [string, PrintSize, PrintFrame];
+  if (!(product.sizes ?? ["A3"]).includes(size) || !(product.frames ?? ["negro"]).includes(frame)) return undefined;
+  return { size, frame };
+};
+
+/** Precio unitario de una línea: en cuadros, el de la medida elegida; en el resto, el del producto. */
+export const unitPrice = (product: Product, sku?: string): number | undefined => {
+  const o = getPrintOption(product, sku);
+  return (o && product.sizePrices?.[o.size]) || product.price;
+};
+
+/** Detalle legible de la opción elegida: ["Talle L", "Negro"] o ["Medida A3", "Marco negro"]. */
+export const optionLabels = (product: Product, sku?: string): string[] => {
+  const o = getPrintOption(product, sku);
+  if (o) return [`Medida ${o.size}`, o.frame === "sin marco" ? "Sin marco" : `Marco ${o.frame}`];
+  const v = getVariant(product, sku);
+  return v ? ([v.size && `Talle ${v.size}`, v.color].filter(Boolean) as string[]) : [];
+};
+
 /** Productos `onDemand` (a pedido): no llevan stock; esto es solo el tope de unidades por pedido. */
 export const ON_DEMAND_MAX = 10;
 
@@ -46,6 +70,8 @@ export const isForSale = (product: Product) =>
 export const canPurchase = (product: Product, sku?: string) => {
   if (!isForSale(product)) return false;
   if (product.variants?.length && !getVariant(product, sku)) return false;
+  // Cuadros: sin medida/marco válidos no se sabe qué cobrar.
+  if (product.format === "print" && !(getPrintOption(product, sku) && (unitPrice(product, sku) ?? 0) > 0)) return false;
   return availableStock(product, sku) > 0;
 };
 

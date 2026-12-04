@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
-import { getProduct, getVariant, availableStock, formatPrice, commerce } from "@/lib/commerce";
+import { getProduct, availableStock, formatPrice, commerce, optionLabels, unitPrice } from "@/lib/commerce";
 import { submitJSON } from "@/lib/submit";
 import { contact } from "@/data/site";
 import { usePageMeta } from "@/lib/usePageMeta";
@@ -19,14 +19,15 @@ export default function Cart() {
 
   const rows = lines.flatMap((l) => {
     const p = getProduct(l.productId);
-    if (!p || !p.price) return [];
-    const v = getVariant(p, l.sku);
-    return [{ line: l, product: p, variant: v, stock: availableStock(p, l.sku), subtotal: p.price * l.quantity }];
+    const price = p && unitPrice(p, l.sku);
+    if (!p || !price) return [];
+    const others = p.variants?.length || p.onDemand ? 0 : lines.filter((x) => x.productId === l.productId && x.sku !== l.sku).reduce((n, x) => n + x.quantity, 0);
+    return [{ line: l, product: p, options: optionLabels(p, l.sku), price, stock: Math.max(0, availableStock(p, l.sku) - others), subtotal: price * l.quantity }];
   });
   const total = rows.reduce((n, r) => n + r.subtotal, 0);
 
   const summary = rows
-    .map((r) => `- ${r.product.name}${r.variant ? ` (${[r.variant.size, r.variant.color].filter(Boolean).join(" / ")})` : ""} x${r.line.quantity} = ${formatPrice(r.subtotal)}`)
+    .map((r) => `- ${r.product.name}${r.options.length ? ` (${r.options.join(" / ")})` : ""} x${r.line.quantity} = ${formatPrice(r.subtotal)}`)
     .join("\n");
 
   // Checkout real (solo si está configurado)
@@ -43,7 +44,7 @@ export default function Cart() {
     setSending(true);
     const result = await submitJSON(commerce.orderEndpoint, {
       customer: form,
-      items: rows.map((r) => ({ productId: r.product.id, sku: r.line.sku ?? null, quantity: r.line.quantity, unitPrice: r.product.price })),
+      items: rows.map((r) => ({ productId: r.product.id, sku: r.line.sku ?? null, quantity: r.line.quantity, unitPrice: r.price })),
       total,
     });
     setSending(false);
@@ -86,7 +87,7 @@ export default function Cart() {
           <div className="grid lg:grid-cols-12 gap-12">
             {/* Líneas */}
             <ul className="lg:col-span-7 flex flex-col border-t-2 border-border">
-              {rows.map(({ line, product, variant, stock, subtotal }) => (
+              {rows.map(({ line, product, options, price, stock, subtotal }) => (
                 <li key={`${line.productId}-${line.sku ?? ""}`} className="flex gap-4 py-5 border-b border-border">
                   <Link to={`/shop/${product.id}`} className="w-20 h-24 shrink-0 bg-secondary overflow-hidden">
                     <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
@@ -95,12 +96,8 @@ export default function Cart() {
                     <div className="flex justify-between gap-3">
                       <div className="min-w-0">
                         <h2 className="font-semibold text-lg truncate">{product.name}</h2>
-                        {variant && (
-                          <div className="label text-muted-foreground mt-1">
-                            {[variant.size && `Talle ${variant.size}`, variant.color].filter(Boolean).join(" · ")}
-                          </div>
-                        )}
-                        <div className="label text-muted-foreground mt-1">{formatPrice(product.price!)} c/u</div>
+                        {options.length > 0 && <div className="label text-muted-foreground mt-1">{options.join(" · ")}</div>}
+                        <div className="label text-muted-foreground mt-1">{formatPrice(price)} c/u</div>
                       </div>
                       <button type="button" onClick={() => removeItem(line.productId, line.sku)} aria-label={`Quitar ${product.name}`} className="self-start w-11 h-11 -mr-2 -mt-2 inline-flex items-center justify-center hover:bg-accent">
                         <Trash2 className="w-4 h-4" />
