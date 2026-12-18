@@ -5,8 +5,8 @@ import { products, type PrintFrame, type PrintSize, type Product, type ProductVa
 const orderEndpoint = (import.meta.env.VITE_ORDER_ENDPOINT as string | undefined)?.trim() ?? "";
 
 export const commerce = {
-  /** El checkout solo se habilita con la variable explícita Y un endpoint configurado. */
-  checkoutEnabled: import.meta.env.VITE_CHECKOUT_ENABLED === "true" && orderEndpoint.length > 0,
+  /** El checkout se habilita cuando hay un endpoint (URL /exec de Apps Script). VITE_CHECKOUT_ENABLED=false lo apaga a propósito. */
+  checkoutEnabled: import.meta.env.VITE_CHECKOUT_ENABLED !== "false" && orderEndpoint.length > 0,
   orderEndpoint,
   shipping: [
     { title: "Retiro", text: "Retiro en La Plata, a coordinar." },
@@ -14,7 +14,16 @@ export const commerce = {
   ],
 };
 
-export const formatPrice = (n: number) => `$${n.toLocaleString("es-AR")}`;
+export const formatPrice = (n: number) => (n > 0 ? `${n.toLocaleString("es-AR")}` : "A confirmar");
+
+/** Texto de precio de un producto: "$30.000" o "A confirmar". */
+export const priceLabel = (p: Product) => (p.price && p.price > 0 ? formatPrice(p.price) : "A confirmar");
+
+/** Foto de portada del color de una variante (o la primera del producto). */
+export const lineImage = (product: Product, sku?: string): string => {
+  const color = getVariant(product, sku)?.color;
+  return product.colorways?.find((c) => c.name === color)?.images[0] ?? product.images[0];
+};
 
 export const getProduct = (id: number) => products.find((p) => p.id === id);
 
@@ -36,7 +45,7 @@ export const getPrintOption = (product: Product, sku?: string): { size: PrintSiz
 /** Precio unitario de una línea: en cuadros, el de la medida elegida; en el resto, el del producto. */
 export const unitPrice = (product: Product, sku?: string): number | undefined => {
   const o = getPrintOption(product, sku);
-  return (o && product.sizePrices?.[o.size]) || product.price;
+  return (o && product.sizePrices?.[o.size]) || product.price || (product.priceTbc ? 0 : undefined);
 };
 
 /** Detalle legible de la opción elegida: ["Talle L", "Negro"] o ["Medida A3", "Marco negro"]. */
@@ -61,8 +70,7 @@ export const availableStock = (product: Product, sku?: string) => {
 export const isForSale = (product: Product) =>
   product.verified &&
   product.status === "AVAILABLE" &&
-  typeof product.price === "number" &&
-  product.price > 0 &&
+  ((typeof product.price === "number" && product.price > 0) || !!product.priceTbc) &&
   (product.onDemand ||
     (product.variants?.length ? product.variants.some((v) => (v.stock ?? 0) > 0) : (product.stock ?? 0) > 0));
 
@@ -85,5 +93,6 @@ export const statusLabel: Record<Product["status"], string> = {
 /** Estado que se muestra al público (un AVAILABLE sin verificar no se presenta como disponible). */
 export const displayStatus = (product: Product) => {
   if (product.status === "AVAILABLE" && !isForSale(product)) return "A confirmar";
+  if (product.priceTbc && !product.price) return "Precio a confirmar";
   return statusLabel[product.status];
 };

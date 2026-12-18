@@ -2,7 +2,7 @@ import { Fragment, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 import type { Product } from "@/data/products";
-import { formatPrice, isForSale } from "@/lib/commerce";
+import { priceLabel, isForSale } from "@/lib/commerce";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { FontCycleTitle, Marquee, Scanlines } from "@/components/flyer";
 import Photocopy from "./Photocopy";
@@ -22,7 +22,7 @@ export const slugOf = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-const priceText = (p: Product) => (isForSale(p) && p.price ? formatPrice(p.price) : "ARCHIVO");
+const priceText = (p: Product) => (isForSale(p) ? priceLabel(p).toUpperCase() : "ARCHIVO");
 const dropText = (p: Product) => (p.collection ? p.collection.name.toUpperCase() : "BADDER");
 
 /** El escenario: foto real de la remera activa, marco negro con picos rojos, cinta y sticker de precio. Gira frente/espalda. */
@@ -54,7 +54,7 @@ function Stage({ p, flipped, onClick, playOnMount = false }: { p: Product; flipp
       <span aria-hidden style={{ position: "absolute", top: 14, right: -6, width: 96, height: 24, background: "var(--tape)", transform: "rotate(38deg)", zIndex: 3 }} />
       <span
         aria-hidden
-        style={{ position: "absolute", left: -10, bottom: 28, width: 92, height: 92, borderRadius: "9999px", background: RED, color: INK, border: `2px solid ${INK}`, display: "grid", placeItems: "center", textAlign: "center", fontFamily: "'Roboto Condensed Bold',sans-serif", fontSize: 20, lineHeight: 1, transform: "rotate(-8deg)", zIndex: 3, padding: 6 }}
+        style={{ position: "absolute", left: -10, bottom: 28, width: 92, height: 92, borderRadius: "9999px", background: RED, color: INK, border: `2px solid ${INK}`, display: "grid", placeItems: "center", textAlign: "center", fontFamily: "'Roboto Condensed Bold',sans-serif", fontSize: priceText(p).length > 9 ? 15 : 20, lineHeight: 1, transform: "rotate(-8deg)", zIndex: 3, padding: 6 }}
       >
         {priceText(p)}
       </span>

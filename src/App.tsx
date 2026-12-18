@@ -3,6 +3,7 @@ import { MotionConfig } from "framer-motion";
 import Home from "./pages/Home";
 import ScrollToTop from "./components/ScrollToTop";
 import Navigation from "./components/Navigation";
+import ShopLayer, { ShopRedirect } from "./components/shop/ShopLayer";
 import FloatingPlayer from "./components/FloatingPlayer";
 import Footer from "./components/Footer";
 import { SvgDefs, GrainOverlay, CursorDot } from "./components/flyer";
@@ -23,8 +24,6 @@ const ArchiveProject = lazy(() => import("./pages/ArchiveProject"));
 const Services = lazy(() => import("./pages/Services"));
 const Community = lazy(() => import("./pages/Community"));
 const Contact = lazy(() => import("./pages/Contact"));
-const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const Cart = lazy(() => import("./pages/Cart"));
 const Sistema = lazy(() => import("./pages/Sistema"));
 
 // Redirige conservando ?query y #hash (ej: /journal?post=post-01 → /culture?post=post-01)
@@ -69,11 +68,12 @@ function App() {
           <Route path="/archive" element={<Archivo />} />
           <Route path="/archive/:projectId" element={<ArchiveProject />} />
           <Route path="/shop" element={<Shop />} />
-          <Route path="/shop/:productId" element={<ProductDetail />} />
+          <Route path="/shop/:productId" element={<ShopRedirect to="product" />} />
           <Route path="/studio" element={<Services />} />
           <Route path="/community" element={<Community />} />
 
-          <Route path="/cart" element={<Cart />} />
+          <Route path="/cart" element={<ShopRedirect to="cart" />} />
+          <Route path="/pedidos" element={<ShopRedirect to="mine" />} />
           <Route path="/contact" element={<Contact />} />
 
           {/* Referencia interna del sistema visual (no enlazada desde el menú) */}
@@ -92,6 +92,7 @@ function App() {
         </Suspense>
 
         {/* Persistentes: un solo reproductor para todo el sitio */}
+        <ShopLayer />
         <FloatingPlayer />
         <Footer />
       </Router>

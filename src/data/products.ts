@@ -70,87 +70,86 @@ export interface Product {
   frames?: PrintFrame[];
   /** Cuadros: foto REAL del cuadro colgado. Si no existe no se muestra la pestaña "Visto en la pared". */
   imageInSitu?: string;
+  /** Remeras: colores con sus fotos. La variante se vincula por `variant.color === colorway.name`. */
+  colorways?: Colorway[];
+  /** Calce: "Oversize", "Boxy fit", "Regular". */
+  fit?: string;
+  /** Precio a confirmar por privado: se puede pedir igual, el total queda "a confirmar". */
+  priceTbc?: boolean;
   /** Datos provisorios: se muestran con la marca TODO hasta que BADDER los confirme. */
   todo?: boolean;
 }
+
+/** Una remera en un color: sus fotos propias (la primera es la portada de ese color). */
+export interface Colorway {
+  name: string;
+  /** Color de la muestra (swatch), en hex. */
+  hex: string;
+  images: string[];
+}
+
+/** Talles de las remeras con sus medidas en plano (cm). */
+export const TEE_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
+export const SIZE_CHART: Record<(typeof TEE_SIZES)[number], { largo: number; ancho: number }> = {
+  S: { largo: 65, ancho: 55 },
+  M: { largo: 67, ancho: 57 },
+  L: { largo: 69, ancho: 59 },
+  XL: { largo: 73, ancho: 62 },
+  XXL: { largo: 74, ancho: 63 },
+};
 
 export type PrintSize = "A4" | "A3" | "50×70";
 export type PrintFrame = "negro" | "blanco" | "sin marco";
 /** Medidas reales en cm (ancho × alto, vertical). */
 export const PRINT_SIZES_CM: Record<PrintSize, [number, number]> = { A4: [21, 29.7], A3: [29.7, 42], "50×70": [50, 70] };
 
+// ---------- Season '26 ----------
+const SH = "/shop";
+const cw = (name: string, hex: string, ...imgs: string[]): Colorway => ({ name, hex, images: imgs.map((i) => `${SH}/${i}.jpg`) });
+const tee = (id: number, code: string, name: string, fit: string, price: number | undefined, colorways: Colorway[], featured = false): Product => ({
+  id,
+  name: name.toUpperCase() + " TEE",
+  kind: "physical",
+  category: "APPAREL",
+  status: "AVAILABLE",
+  verified: true,
+  onDemand: true,
+  listed: true,
+  price,
+  priceTbc: !price,
+  fit,
+  description: `Remera ${fit.toLowerCase()}. Talles S a XXL. Se produce a pedido.`,
+  colorways,
+  variants: colorways.flatMap((c) =>
+    TEE_SIZES.map((size) => ({ sku: `${code}-${c.name.toUpperCase().replace(/[^A-Z]+/g, "")}-${size}`, size, color: c.name }))
+  ),
+  images: colorways.flatMap((c) => c.images),
+  collection: { name: "SEASON '26", season: "SS26" },
+  format: "tee",
+  featured,
+});
+
+const SEASON26: Product[] = [
+  tee(30, "JIK", "Jesus is King", "Oversize", 30000, [cw("Blanca / azul", "#f4f4f2", "jesus-blanca"), cw("Negra", "#0A0A09", "jesus-negra")], true),
+  tee(31, "HRS", "Horses", "Oversize", 25000, [cw("Negra", "#0A0A09", "horses-plano", "horses-detalle", "horses-modelo")]),
+  tee(32, "BLB", "Bling Bling", "Oversize", 25000, [cw("Negra", "#0A0A09", "bling-plano", "bling-detalle")]),
+  tee(33, "CLF", "Clifford", "Oversize", undefined, [
+    cw("Blanca / azul", "#2a50d8", "perro-azul-hombre", "perro-azul-mujer"),
+    cw("Negra / blanco", "#eeeeee", "perro-blanco"),
+    cw("Negra / verde", "#57c43a", "perro-verde"),
+    cw("Blanca / rojo", "#d82a2a", "perro-rojo"),
+  ]),
+  tee(34, "SHC", "The Showcase", "Oversize", undefined, [cw("Blanca / azul", "#f4f4f2", "showcase-modelo", "showcase-frente", "showcase-grafica")]),
+  tee(35, "BDR", "B-adder", "Boxy fit", undefined, [cw("Negra", "#0A0A09", "b-adder-modelo", "b-adder-negro"), cw("Blanca", "#f4f4f2", "b-adder-blanca")]),
+  tee(36, "HMB", "Hambre", "Oversize", undefined, [cw("Negra", "#0A0A09", "hambre-frente", "hambre-espalda")]),
+  tee(37, "BE1", "Badder Experience 1", "Regular", undefined, [cw("Negra", "#0A0A09", "be1-modelo", "be1-plano")]),
+  tee(38, "BE2", "Badder Experience 2", "Regular", undefined, [cw("Negra", "#0A0A09", "be2-modelo", "be2-plano")]),
+  tee(39, "LGN", "Badder logo nuevo", "Oversize", undefined, [cw("Negra", "#0A0A09", "logo-nuevo")]),
+];
+
 export const products: Product[] = [
-  // --- Season '26: temporada actual. A pedido (sin stock), talles S, M y L, corte oversize. ---
-  {
-    id: 30,
-    name: "JESUS IS KING TEE",
-    kind: "physical",
-    category: "APPAREL",
-    status: "AVAILABLE",
-    verified: true,
-    onDemand: true,
-    price: 30000,
-    description: "Remera oversize. Talles S, M y L.",
-    variants: [
-      // Por ahora solo en blanco.
-      { sku: "JIK-BLANCO-S", size: "S", color: "Blanco" },
-      { sku: "JIK-BLANCO-M", size: "M", color: "Blanco" },
-      { sku: "JIK-BLANCO-L", size: "L", color: "Blanco" },
-    ],
-    listed: true,
-    images: ["/season26/jesus-1.webp", "/season26/jesus-4.webp", "/season26/jesus-2.webp", "/season26/jesus-3.webp", "/season26/talles-jesus.webp"],
-    collection: { name: "SEASON '26", season: "SS26" },
-    format: "tee",
-    featured: true, // la más popular: headliner del line-up
-  },
-  {
-    id: 31,
-    name: "HORSES TEE",
-    kind: "physical",
-    category: "APPAREL",
-    status: "AVAILABLE",
-    verified: true,
-    onDemand: true,
-    price: 25000,
-    description: "Remera oversize. Talles S, M y L, en negro o blanco.",
-    variants: [
-      { sku: "HRS-NEGRO-S", size: "S", color: "Negro" },
-      { sku: "HRS-NEGRO-M", size: "M", color: "Negro" },
-      { sku: "HRS-NEGRO-L", size: "L", color: "Negro" },
-      { sku: "HRS-BLANCO-S", size: "S", color: "Blanco" },
-      { sku: "HRS-BLANCO-M", size: "M", color: "Blanco" },
-      { sku: "HRS-BLANCO-L", size: "L", color: "Blanco" },
-    ],
-    listed: true,
-    images: ["/season26/horses-1.webp", "/season26/horses-3.webp", "/season26/horses-2.webp", "/season26/horses-4.webp", "/season26/talles-blingbling-horses.webp"],
-    collection: { name: "SEASON '26", season: "SS26" },
-    format: "tee",
-    // TODO: fotos de la versión blanca.
-  },
-  {
-    id: 32,
-    name: "BLING BLING TEE",
-    kind: "physical",
-    category: "APPAREL",
-    status: "AVAILABLE",
-    verified: true,
-    onDemand: true,
-    price: 25000,
-    description: "Remera oversize. Talles S, M y L, en negro o blanco.",
-    variants: [
-      { sku: "BLB-NEGRO-S", size: "S", color: "Negro" },
-      { sku: "BLB-NEGRO-M", size: "M", color: "Negro" },
-      { sku: "BLB-NEGRO-L", size: "L", color: "Negro" },
-      { sku: "BLB-BLANCO-S", size: "S", color: "Blanco" },
-      { sku: "BLB-BLANCO-M", size: "M", color: "Blanco" },
-      { sku: "BLB-BLANCO-L", size: "L", color: "Blanco" },
-    ],
-    listed: true,
-    images: ["/season26/bling-bling-1.webp", "/season26/bling-bling-4.webp", "/season26/bling-bling-2.webp", "/season26/talles-blingbling-horses.webp"],
-    collection: { name: "SEASON '26", season: "SS26" },
-    format: "tee",
-    // TODO: fotos de la versión blanca.
-  },
+  // --- Season '26: temporada actual. A pedido, talles S a XXL. Catálogo del shop v5 (ver docs/shop/LEEME.txt). ---
+  ...SEASON26,
 
   // --- Prendas de drops anteriores: ocultas (listed: false) ---
   {

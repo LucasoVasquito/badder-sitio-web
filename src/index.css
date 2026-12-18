@@ -129,6 +129,11 @@
 
   body {
     @apply bg-background text-foreground;
+    /* Textura del shop, sumada al fondo: se ve donde una sección no tiene fondo propio. */
+    background-image: url('/shop/tex.jpg');
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed;
     font-family: var(--f-read);
     font-size: 18px;
     line-height: 1.55;
@@ -335,3 +340,12 @@ html.is-ios [style*="url(#warp)"] { filter: none !important; }
 }
 
 button:focus-visible, a:focus-visible, h2:focus-visible { outline: 2px solid var(--a-c) !important; outline-offset: 3px; }
+
+
+/* Textura en las páginas interiores: <main class="bg-background"> pinta un color sólido que taparía la del body, así que se la suma acá (el color no cambia). */
+main.bg-background {
+  background-image: url('/shop/tex.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+}

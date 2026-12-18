@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ShoppingBag, X } from "lucide-react";
 import { useCartCount } from "@/store/cartStore";
 import { useScrollLock } from "@/hooks/useScrollLock";
+import { useShopUi } from "@/store/shopUiStore";
 
 // Jerarquía v3: Home · Culture · Shop · Studio · Music · Archive · Community (Community con borde, al final).
 const NAV = [
@@ -29,6 +30,7 @@ export default function Navigation() {
   const { pathname } = useLocation();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const cartCount = useCartCount();
+  const openCart = useShopUi((s) => s.openCart);
 
   useScrollLock(open);
   useEffect(() => setOpen(false), [pathname]);
@@ -46,14 +48,14 @@ export default function Navigation() {
   }, [open]);
 
   const cart = () => (
-    <Link to="/cart" aria-label={`Carrito${cartCount > 0 ? ` (${cartCount})` : ""}`} className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px]">
+    <button type="button" onClick={openCart} aria-label={`Carrito${cartCount > 0 ? ` (${cartCount})` : ""}`} className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px]">
       <ShoppingBag className="w-5 h-5" strokeWidth={1.75} />
       {cartCount > 0 && (
         <span style={{ ...MONO, fontSize: 11, letterSpacing: 0 }} className="absolute top-1 right-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-white text-black">
           {cartCount}
         </span>
       )}
-    </Link>
+    </button>
   );
 
   return (

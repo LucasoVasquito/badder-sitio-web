@@ -20,6 +20,7 @@ const FONT_BY_TITLE: Record<string, DisplayFontKey> = {
   Contacto: "bowlby",
   Carrito: "dash",
   Gracias: "dash",
+  "Mis pedidos": "dash",
   Sistema: "akira",
 };
 const WIDE: DisplayFontKey[] = ["akira", "ethno", "micro", "bowlby", "doto"];

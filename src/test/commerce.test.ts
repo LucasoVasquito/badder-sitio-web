@@ -3,7 +3,7 @@ import { canPurchase, getProduct, optionLabels, printSku, unitPrice } from "@/li
 import { useCartStore } from "@/store/cartStore";
 
 const print = getProduct(20)!; // DJ AZUL: 50×70 / A3 / A4, stock 10
-const tee = getProduct(31)!; // HORSES TEE: a pedido, S/M/L negro y blanco
+const tee = getProduct(31)!; // HORSES TEE: a pedido, S a XXL
 
 describe("cuadros: medida y marco en el carrito", () => {
   beforeEach(() => useCartStore.setState({ lines: [] }));
@@ -43,9 +43,25 @@ describe("remeras a pedido", () => {
   beforeEach(() => useCartStore.setState({ lines: [] }));
 
   it("se compran sin stock cargado y muestran talle y color", () => {
-    expect(canPurchase(tee, "HRS-NEGRO-M")).toBe(true);
-    expect(optionLabels(tee, "HRS-NEGRO-M")).toEqual(["Talle M", "Negro"]);
-    expect(unitPrice(tee, "HRS-NEGRO-M")).toBe(25000);
-    expect(useCartStore.getState().addItem(tee.id, "HRS-NEGRO-M").ok).toBe(true);
+    expect(canPurchase(tee, "HRS-NEGRA-M")).toBe(true);
+    expect(optionLabels(tee, "HRS-NEGRA-M")).toEqual(["Talle M", "Negra"]);
+    expect(unitPrice(tee, "HRS-NEGRA-M")).toBe(25000);
+    expect(useCartStore.getState().addItem(tee.id, "HRS-NEGRA-M").ok).toBe(true);
+  });
+});
+
+describe("remeras con precio a confirmar", () => {
+  const clifford = getProduct(33)!; // CLIFFORD: 4 colores, sin precio definido
+  beforeEach(() => useCartStore.setState({ lines: [] }));
+
+  it("se pueden pedir y el precio queda en 0 (a confirmar)", () => {
+    expect(canPurchase(clifford, "CLF-NEGRAVERDE-XXL")).toBe(true);
+    expect(unitPrice(clifford, "CLF-NEGRAVERDE-XXL")).toBe(0);
+    expect(useCartStore.getState().addItem(clifford.id, "CLF-NEGRAVERDE-XXL", 2).ok).toBe(true);
+  });
+
+  it("cada color es una variante distinta con su propio talle", () => {
+    expect(optionLabels(clifford, "CLF-BLANCAROJO-S")).toEqual(["Talle S", "Blanca / rojo"]);
+    expect(canPurchase(clifford, "CLF-ROJO-S")).toBe(false);
   });
 });
