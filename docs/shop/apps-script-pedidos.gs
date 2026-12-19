@@ -8,10 +8,15 @@
  *  A Fecha · B Código · C Estado · D Nombre · E Contacto · F Entrega · G Dirección · H Pago · I Comentario
  *  J Modelo · K Color · L Talle · M Cantidad · N Precio unit. · O Subtotal · P Clave (oculta)
  */
-const AVISO_MAIL = 'contact@badderexperience.com'; // a dónde llega el aviso de cada pedido
+const AVISO_MAIL = 'estudiobadder@gmail.com'; // a dónde llega el aviso de cada pedido
 const ESTADOS = ['Pendiente', 'Confirmado', 'Pagado', 'Entregado', 'Cancelado'];
 const HEAD = ['Fecha', 'Código', 'Estado', 'Nombre', 'Contacto', 'Entrega', 'Dirección', 'Pago', 'Comentario', 'Modelo', 'Color', 'Talle', 'Cantidad', 'Precio unit.', 'Subtotal', 'Clave'];
 const COL = { codigo: 1, estado: 2, clave: 15 }; // índices base 0
+
+/** Abrir la URL /exec en el navegador: confirma que el endpoint está publicado. No muestra ningún dato. */
+function doGet() {
+  return json_({ ok: true, servicio: 'BADDER pedidos', mensaje: 'El endpoint está funcionando. Los pedidos entran por POST desde el shop.' });
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
