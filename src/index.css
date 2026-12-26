@@ -1,0 +1,351 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fuentes display del repo (public/). Las de Google Fonts se cargan en index.html. */
+/* WOFF2 (public/fonts, ~70 % menos peso) con el archivo original de respaldo. */
+@font-face { font-family: 'Akira'; src: url('/fonts/akira.woff2') format('woff2'), url('/Akira Expanded Demo.otf') format('opentype'); font-display: swap; }
+@font-face { font-family: 'Seagram'; src: url('/fonts/seagram.woff2') format('woff2'), url('/Seagram tfb.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'HitMePunk'; src: url('/fonts/hitmepunk.woff2') format('woff2'), url('/Hit me, punk! 01.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Microgramma'; src: url('/fonts/microgramma.woff2') format('woff2'), url('/Microgramma D Extended Bold.otf') format('opentype'); font-display: swap; }
+@font-face { font-family: 'Ethnocentric'; src: url('/fonts/ethnocentric.woff2') format('woff2'), url('/Ethnocentric-Regular.otf') format('opentype'); font-display: swap; }
+@font-face { font-family: 'Roboto Condensed'; font-weight: 400; font-style: normal; src: url('/fonts/RobotoCondensed-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Roboto Condensed'; font-weight: 500; font-style: normal; src: url('/fonts/RobotoCondensed-Medium.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Roboto Condensed'; font-weight: 700; font-style: normal; src: url('/fonts/RobotoCondensed-Bold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Roboto Condensed Bold'; font-weight: 400; font-style: normal; src: url('/fonts/RobotoCondensed-Bold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Roboto Condensed Bold'; font-weight: 700; font-style: normal; src: url('/fonts/RobotoCondensed-Bold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Roboto Condensed'; font-weight: 400; font-style: italic; src: url('/fonts/RobotoCondensed-Italic.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'DashEarly'; src: url('/fonts/dash-early.woff2') format('woff2'), url('/DASH-Early.ttf') format('truetype'); font-display: swap; }
+
+/*
+  Sistema BADDER — "flyer vivo".
+  Tinta #0A0A09 · Papel #F2EFE6 · A #FF2B1C (domina) · B #9BFF2E.
+  Las variables de shadcn se mapean a estos tokens para que components/ui siga funcionando.
+*/
+@layer base {
+  :root {
+    --ink: 60 5.3% 3.7%;      /* #0A0A09 */
+    --paper: 45 31.6% 92.5%;  /* #F2EFE6 */
+    --a: 4 100% 55.5%;        /* #FF2B1C */
+    --a-c: #FF2B1C;
+    --b-c: #9BFF2E;
+    --grain: 0.35;
+    --blur: 4px;
+    --a-fg: var(--ink);
+    --b: 88.7 100% 59%;       /* #9BFF2E */
+    --b-fg: var(--ink);
+    --tape: rgba(214, 206, 180, 0.85);
+
+    --background: var(--ink);
+    --foreground: var(--paper);
+    --card: var(--ink);
+    --card-foreground: var(--paper);
+    --popover: var(--ink);
+    --popover-foreground: var(--paper);
+    --primary: var(--paper);
+    --primary-foreground: var(--ink);
+    --secondary: 60 4% 10%;
+    --secondary-foreground: var(--paper);
+    --muted: 60 4% 10%;
+    --muted-foreground: 45 14% 74%;
+    --accent: var(--a);
+    --accent-foreground: var(--a-fg);
+    --destructive: 5 100% 68%;
+    --destructive-foreground: var(--ink);
+    --border: var(--paper);
+    --input: var(--paper);
+    --ring: var(--a);
+    --radius: 0px;
+
+    /* Capas tipográficas */
+    --f-display: 'Roboto Condensed Bold', 'Impact', sans-serif;
+    --f-condensed: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+    --f-read: 'Newsreader', Georgia, serif;
+    --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --f-script: 'Pinyon Script', cursive;
+  }
+
+  /* Paletas A/B: <html data-palette="vr|ya|ar"> (campañas por ruta o drop). */
+  :root[data-palette="vr"] { --a: 88.7 100% 59%; --b: 4 100% 55.5%; --a-c: #9BFF2E; --b-c: #FF2B1C; }
+  :root[data-palette="ya"] { --a: 54 100% 50%; --b: 233 100% 60%; --b-fg: var(--paper); --a-c: #FFE600; --b-c: #3346FF; }
+  :root[data-palette="ar"] { --a: 233 100% 60%; --a-fg: var(--paper); --b: 4 100% 55.5%; --a-c: #3346FF; --b-c: #FF2B1C; --destructive: 5 100% 68%; --ring: var(--paper); }
+
+  /* Superficie papel: secciones claras. Dentro, todo se invierte. */
+  .surface-paper {
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: var(--paper);
+    --card-foreground: var(--ink);
+    --secondary: 45 22% 86%;
+    --muted: 45 22% 86%;
+    --muted-foreground: 60 5% 28%;
+    --border: var(--ink);
+    --input: var(--ink);
+    --ring: var(--ink);
+    --destructive: 5 90% 38%;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+  /* Superficie tinta: bloques de música, footer, reproductor y tarjetas oscuras sobre papel. */
+  .surface-dark {
+    --background: var(--ink);
+    --foreground: var(--paper);
+    --card: var(--ink);
+    --card-foreground: var(--paper);
+    --secondary: 60 4% 10%;
+    --muted: 60 4% 10%;
+    --muted-foreground: 45 14% 74%;
+    --border: var(--paper);
+    --input: var(--paper);
+    --ring: var(--a);
+    --destructive: 5 100% 68%;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+  /* Superficie de apoyo: tinta un tono más clara. */
+  .surface-tint {
+    --background: 60 4% 8%;
+    background-color: hsl(var(--background));
+  }
+  /* Superficie de acento B a sangre (texto tinta). */
+  .surface-b {
+    --background: var(--b);
+    --foreground: var(--b-fg);
+    --border: var(--b-fg);
+    --muted-foreground: 60 5% 14%;
+    --ring: var(--b-fg);
+    --accent: var(--ink);
+    --accent-foreground: var(--paper);
+    background-color: hsl(var(--b));
+    color: hsl(var(--b-fg));
+  }
+
+  * { @apply border-border; }
+
+  html {
+    scroll-padding-top: 72px;
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* Textura del shop, sumada al fondo: se ve donde una sección no tiene fondo propio. */
+    background-image: url('/shop/tex.jpg');
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed;
+    font-family: var(--f-read);
+    font-size: 18px;
+    line-height: 1.55;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--a-c); color: #0A0A09; }
+  @media (hover: hover) and (pointer: fine) {
+    :where(a):hover { color: var(--a-c); }
+  }
+  /* Sin resaltado gris al tocar en iOS: el feedback lo dan los estados [data-active]. */
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  a { color: inherit; text-decoration: none; }
+
+  /* Foco visible: 2 px con contraste contra la superficie. */
+  :focus-visible { outline: 2px solid var(--a-c); outline-offset: 3px; }
+
+  /* El cursor nativo solo se oculta donde hay puntero fino y el CursorDot está activo. */
+  @media (pointer: fine) {
+    html.has-cursor-dot, html.has-cursor-dot * { cursor: none !important; }
+  }
+}
+
+@layer utilities {
+  /* Display: Roboto Condensed Bold por defecto en títulos interiores. Cada pieza puede cambiar de fuente (FontCycleTitle). */
+  .font-display {
+    font-family: var(--f-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.9;
+  }
+  .text-hero { font-size: clamp(3.25rem, 1rem + 11vw, 10rem); line-height: 0.85; }
+  .text-title { font-size: clamp(2rem, 0.5rem + 8vw, 7rem); line-height: 0.88; overflow-wrap: anywhere; }
+  .text-h2 { font-size: clamp(1.9rem, 1rem + 3.4vw, 3.4rem); line-height: 0.95; }
+
+  /* Fuentes display disponibles (13) */
+  .f-akira { font-family: 'Akira', sans-serif; text-transform: uppercase; }
+  .f-seagram { font-family: 'Seagram', cursive; }
+  .f-hitme { font-family: 'HitMePunk', cursive; }
+  .f-micro { font-family: 'Microgramma', sans-serif; text-transform: uppercase; }
+  .f-ethno { font-family: 'Ethnocentric', sans-serif; text-transform: uppercase; }
+  .f-dash { font-family: 'DashEarly', sans-serif; text-transform: uppercase; }
+  .f-doto { font-family: 'Doto', monospace; font-weight: 900; text-transform: uppercase; }
+  .f-wet { font-family: 'Rubik Wet Paint', cursive; }
+  .f-rye { font-family: 'Rye', serif; }
+  .f-anton { font-family: 'Roboto Condensed Bold', sans-serif; text-transform: uppercase; }
+  .f-unifraktur { font-family: 'UnifrakturMaguntia', serif; }
+  .f-pirata { font-family: 'Pirata One', serif; }
+  .f-bowlby { font-family: 'Bowlby One', sans-serif; text-transform: uppercase; }
+  .f-script { font-family: var(--f-script); font-weight: 400; text-transform: none; }
+  .f-news { font-family: var(--f-read); text-transform: none; }
+
+  /* Lectura: Newsreader 20 px, ~66 caracteres */
+  .font-serif { font-family: var(--f-read); }
+  .reading { font-family: var(--f-read); font-size: 20px; line-height: 1.6; max-width: 66ch; }
+
+  /* Datos y etiquetas: IBM Plex Mono 12–13 px, mayúsculas, tracking .12em */
+  .label {
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.35;
+  }
+  .font-mono-tight { @apply label; }
+
+  .wrap { width: 100%; max-width: 1344px; margin-inline: auto; }
+  .tap { min-height: 44px; min-width: 44px; }
+
+  /* Contorno: segunda línea de los títulos */
+  .t-stroke {
+    color: transparent;
+    -webkit-text-stroke: 2px hsl(var(--foreground));
+    padding-left: 0.4em;
+  }
+  /* Glitch RGB; se abre al hover/foco */
+  .t-glitch { text-shadow: 4px 0 rgba(0, 255, 240, 0.35), -4px 0 rgba(255, 0, 90, 0.35); transition: text-shadow 0.2s; }
+  a:focus-visible .t-glitch, .t-glitch[data-active] { text-shadow: 8px 0 rgba(0, 255, 240, 0.5), -8px 0 rgba(255, 0, 90, 0.5); }
+  @media (hover: hover) and (pointer: fine) {
+    .t-glitch:hover, a:hover .t-glitch { text-shadow: 8px 0 rgba(0, 255, 240, 0.5), -8px 0 rgba(255, 0, 90, 0.5); }
+  }
+  .t-hard { text-shadow: 6px 6px 0 hsl(var(--a)); }
+  .shadow-hard { box-shadow: 6px 6px 0 hsl(var(--a)); }
+
+  /* Imagen desenfocada: se enfoca con hover/foco o al entrar en viewport (touch) */
+  .blur-img { filter: blur(var(--blur, 4px)); transition: filter 0.4s; }
+  .blur-host:focus-within .blur-img, .blur-host[data-clear] .blur-img, .blur-host[data-active] .blur-img, a:focus-visible .blur-img { filter: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .blur-host:hover .blur-img, a:hover .blur-img { filter: none; }
+  }
+
+  /* Tarjetas-recorte: se enderezan al hover (puntero fino) o al tocar (ver bloque de hovers al final) */
+  .cut { transition: transform 0.25s ease, z-index 0s; }
+  .cut:focus-within { transform: rotate(0deg) scale(1.03) !important; z-index: 20; }
+}
+
+@layer base {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: hsl(var(--ink)); }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--paper) / 0.45); }
+}
+
+/* Marquee: la velocidad base la pone CSS; el scroll la acelera vía animation-duration en JS (ver Marquee). */
+@keyframes marquee-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/*
+  Hovers de la maqueta (style-hover). Sin transiciones: solo el cursor transiciona.
+  Solo se aplican con puntero fino; en táctil el mismo efecto se activa con un tap (atributo [data-active],
+  lo pone TouchBlur.tsx y lo saca al tocar otra cosa).
+*/
+@media (hover: hover) and (pointer: fine) {
+  .hv-shift:hover { transform: translateX(12px); }
+  .hv-glitch:hover { text-shadow: 10px 0 0 rgba(0,255,240,.6), -10px 0 0 rgba(255,0,90,.6) !important; }
+  .hv-sello:hover { transform: rotate(-6deg) scale(1.06) !important; }
+  .hv-culture:hover { transform: rotate(-1deg) skewX(-6deg) !important; }
+  .hv-card:hover { transform: rotate(0deg) scale(1.02) !important; }
+  .hv-arch:hover { transform: rotate(0deg) scale(1.04) !important; z-index: 5; }
+  .hv-hard:hover { text-shadow: -8px 8px 0 var(--b-c) !important; }
+  .hv-motion:hover { background: var(--a-c) !important; color: #0A0A09 !important; }
+  .hv-red:hover { color: var(--a-c) !important; }
+  .hv-thumb:hover { transform: rotate(0) scale(1.1) !important; }
+  .hv-cta:hover { background: #F2EFE6 !important; color: #0A0A09 !important; }
+  .hv-ig:hover { background: #F2EFE6 !important; color: #0A0A09 !important; }
+  .hv-mail:hover { background: #0A0A09 !important; color: #F2EFE6 !important; }
+  .hv-crew:hover { background: var(--a-c); }
+  .hv-svc:hover { transform: translateX(10px); }
+  .hv-svc:hover .hv-svc-name { color: #F2EFE6; }
+  .fx-blur:hover { filter: none !important; }
+  .cut:hover { transform: rotate(0deg) scale(1.03) !important; z-index: 20; }
+}
+.hv-shift[data-active] { transform: translateX(12px); }
+.hv-glitch[data-active] { text-shadow: 10px 0 0 rgba(0,255,240,.6), -10px 0 0 rgba(255,0,90,.6) !important; }
+.hv-sello[data-active] { transform: rotate(-6deg) scale(1.06) !important; }
+.hv-culture[data-active] { transform: rotate(-1deg) skewX(-6deg) !important; }
+.hv-card[data-active] { transform: rotate(0deg) scale(1.02) !important; }
+.hv-arch[data-active] { transform: rotate(0deg) scale(1.04) !important; z-index: 5; }
+.hv-hard[data-active] { text-shadow: -8px 8px 0 var(--b-c) !important; }
+.hv-motion[data-active] { background: var(--a-c) !important; color: #0A0A09 !important; }
+.hv-red[data-active] { color: var(--a-c) !important; }
+.hv-thumb[data-active] { transform: rotate(0) scale(1.1) !important; }
+.hv-crew[data-active] { background: var(--a-c); }
+.hv-svc[data-active] { transform: translateX(10px); }
+.hv-svc[data-active] .hv-svc-name { color: #F2EFE6; }
+.cut[data-active] { transform: rotate(0deg) scale(1.03) !important; z-index: 20; }
+.fx-blur { filter: blur(var(--blur, 4px)) var(--fx, ); }
+.fx-blur[data-clear], .fx-blur[data-active] { filter: none !important; }
+.stretch::after { content: ""; position: absolute; inset: 0; }
+
+/* Móvil: los títulos display (fuentes anchas, a veces rotados) escalan con el ancho para no salirse de la pantalla,
+   y las imágenes de las grillas no ocupan todo el ancho (menos scroll para verlas). */
+@media (max-width: 767px) {
+  .t-join { font-size: 9.5vw !important; max-width: 100% !important; }
+  .t-drop { font-size: 14vw !important; }
+  .t-archive { font-size: 10.5vw !important; }
+  .t-culture { font-size: 12vw !important; }
+  .t-studio { font-size: 14vw !important; }
+  .t-trans { font-size: 6.6vw !important; }
+  .t-motion { font-size: 7.5vw !important; }
+  .t-motion span:last-child { padding-left: 8vw !important; }
+  .hv-arch { width: 100%; max-width: 70%; justify-self: center; }
+}
+
+/* Escritorio: las fuentes display son anchas; se limitan los títulos más largos para que no se corten en pantallas grandes. */
+@media (min-width: 768px) {
+  .t-trans { font-size: min(6.4vw, 125px) !important; }
+  .t-trans span:last-child { padding-left: clamp(12px, 5vw, 100px) !important; }
+  .t-culture { font-size: min(11.5vw, 230px) !important; }
+  .t-motion { font-size: min(7.2vw, 140px) !important; }
+  .t-motion span:last-child { padding-left: clamp(30px, 12vw, 260px) !important; }
+  .t-archive { font-size: min(9.5vw, 180px) !important; }
+}
+
+/* Alto de pantalla estable en iOS: 100vh de respaldo, 100svh donde existe (no salta con la barra de Safari). */
+.min-h-svh-fb { min-height: 100vh; min-height: 100svh; }
+
+/* Zonas seguras (notch / home indicator). */
+.safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* iOS: sin zoom al enfocar campos (Safari hace zoom con font-size < 16 px). */
+input, select, textarea { font-size: max(16px, 1em); }
+
+/*
+  iOS: los filtros SVG animados (feTurbulence + feDisplacementMap) son caros en WebKit móvil.
+  html.is-ios los desactiva y el grano pasa a un PNG estático (ver GrainOverlay).
+*/
+html.is-ios [style*="url(#warp)"] { filter: none !important; }
+
+/* Movimiento reducido: sin distorsiones, marquees ni balanceo. */
+@media (prefers-reduced-motion: reduce) {
+  [style*="url(#warp)"] { filter: none !important; }
+}
+
+button:focus-visible, a:focus-visible, h2:focus-visible { outline: 2px solid var(--a-c) !important; outline-offset: 3px; }
+
+
+/* Textura en las páginas interiores: <main class="bg-background"> pinta un color sólido que taparía la del body, así que se la suma acá (el color no cambia). */
+main.bg-background {
+  background-image: url('/shop/tex.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+}

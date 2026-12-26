@@ -1,0 +1,35 @@
+BADDER SHOP — CÓMO RECIBIR PEDIDOS EN UNA PLANILLA
+
+1) LA PLANILLA (tu panel de producción, privada)
+   - Creá una planilla nueva en Google Sheets: "BADDER Pedidos".
+   - Extensiones > Apps Script. Borrá lo que haya y pegá apps-script-pedidos.gs. Guardá.
+   - Arriba elegí la función "configurar" y tocá Ejecutar. Aceptá los permisos (es tu propia cuenta).
+     Se crean las hojas "Pedidos" y "Produccion".
+   - (Opcional) Ejecutá "probar": agrega un pedido de prueba y te manda el mail. Borrá esa fila después.
+   - Implementar > Nueva implementación > tipo "Aplicación web".
+       Ejecutar como: Yo
+       Quién tiene acceso: Cualquier persona
+     Copiá la URL que termina en /exec.
+   - "Cualquier persona" solo deja AGREGAR pedidos y cancelar el propio. Nadie puede leer la planilla:
+     la ven solo las personas con las que la compartas desde el botón Compartir.
+   - Si después cambiás el script: Implementar > Administrar implementaciones > lápiz > Versión nueva.
+     (La URL no cambia.)
+
+2) LA WEB
+   - Local: creá el archivo .env.local en la raíz con una línea:
+         VITE_ORDER_ENDPOINT=https://script.google.com/macros/s/XXXX/exec
+     y reiniciá "npm run dev".
+   - Producción (Netlify): Site configuration > Environment variables > VITE_ORDER_ENDPOINT = la misma URL.
+     Después volvé a publicar el sitio (las variables VITE_ se leen al hacer el build).
+   - Con la URL cargada el pedido se habilita solo. Sin URL, el carrito muestra Instagram y mail.
+
+3) EN EL DÍA A DÍA
+   - Hoja "Pedidos": una fila por prenda, con fecha, código, estado, nombre, contacto, entrega, dirección,
+     pago, comentario, modelo, color, talle, cantidad, precio unitario y subtotal.
+     Cambiá el Estado con el desplegable (Pendiente / Confirmado / Pagado / Entregado / Cancelado).
+   - Hoja "Produccion": suma sola cuántas hacer por modelo, color y talle. No cuenta los cancelados.
+   - Te llega un mail por cada pedido nuevo y por cada cancelación.
+   - El cliente puede cancelar desde "Mis pedidos" en el mismo dispositivo con el que pidió.
+     Si ya está "Entregado" no se puede cancelar.
+
+PRECIOS: en src/data/products.ts, cada remera tiene price. Sin price = "A confirmar" (se puede pedir igual).
