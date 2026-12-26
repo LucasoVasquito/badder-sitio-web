@@ -2,7 +2,11 @@ import { products, type PrintFrame, type PrintSize, type Product, type ProductVa
 
 // Configuración de compras. Todo queda deshabilitado hasta que exista un receptor real de pedidos.
 // Ver CONTENIDO.md → "Activar compras online".
-const orderEndpoint = (import.meta.env.VITE_ORDER_ENDPOINT as string | undefined)?.trim() ?? "";
+// URL pública de la app web de Apps Script (/exec): solo puede AGREGAR pedidos y cancelar el propio, no lee nada.
+// VITE_ORDER_ENDPOINT la reemplaza si está definida (ej. otra planilla en desarrollo).
+const DEFAULT_ORDER_ENDPOINT =
+  "https://script.google.com/macros/s/AKfycbxDd7wusFzkk03ivAHU8V3DA_8-ErXazIMcOvx0XayweMrDL04j17u53mg4j-aaIBIj/exec";
+const orderEndpoint = (import.meta.env.VITE_ORDER_ENDPOINT as string | undefined)?.trim() || DEFAULT_ORDER_ENDPOINT;
 
 export const commerce = {
   /** El checkout se habilita cuando hay un endpoint (URL /exec de Apps Script). VITE_CHECKOUT_ENABLED=false lo apaga a propósito. */
